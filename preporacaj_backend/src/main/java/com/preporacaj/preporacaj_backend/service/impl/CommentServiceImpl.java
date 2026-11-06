@@ -23,11 +23,6 @@ public class CommentServiceImpl implements CommentService {
     private final RecommendationRepository recommendationRepository;
 
     @Override
-    public Page<Comment> getAll(Pageable pageable) {
-        return commentRepository.findAll(pageable);
-    }
-
-    @Override
     public Page<Comment> getByRecommendationId(String recommendationId, Pageable pageable) {
         Recommendation recommendation = recommendationRepository.findById(recommendationId).orElseThrow(NoSuchElementException::new);
         return commentRepository.findAllByRecommendation(recommendation, pageable);

@@ -6,8 +6,12 @@ import lombok.Data;
 @Data
 public class RegisterProfileDto {
     private String email;
+
     private String password;
+
     private String name;
+
     private String surname;
+
     private Role role;
 }

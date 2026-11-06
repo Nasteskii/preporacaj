@@ -5,5 +5,6 @@ import lombok.Data;
 @Data
 public class LoginProfileDto {
     private String email;
+
     private String password;
 }

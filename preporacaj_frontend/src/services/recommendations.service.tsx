@@ -20,10 +20,12 @@ export const fetchRecommendationsByProfileId = async (profileId: string) => {
   }
 };
 
-export const fetchRecommendationsByCategory = async (category: string) => {
+export const fetchRecommendationsByCategoryId = async (
+  recommendationCategoryId: string,
+) => {
   try {
     return await apiRequestService.get(
-      `/api/recommendations/public/category/${category}`,
+      `/api/recommendations/public/recommendationCategory/${recommendationCategoryId}`,
     );
   } catch (error) {
     console.error("Error fetching data:", error);

@@ -2,7 +2,7 @@ package com.preporacaj.preporacaj_backend.repository;
 
 import com.preporacaj.preporacaj_backend.model.Profile;
 import com.preporacaj.preporacaj_backend.model.Recommendation;
-import com.preporacaj.preporacaj_backend.model.enumeration.RecommendationCategory;
+import com.preporacaj.preporacaj_backend.model.RecommendationCategory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

@@ -1,9 +1,18 @@
+.MuiIconButton-root:focus {
+    outline: none;
+}
+
 .sidebar {
-    position: fixed !important;
+    border-radius: 0 16px 16px 0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.sidebar .ps-sidebar-container {
+    background-color: white;
 }
 
 .sidebar .ps-sidebar-container .ps-menu-root {
-    height: 100vh;
+    height: 100%;
 }
 
 .sidebar .ps-sidebar-container .css-ewdv3l {
@@ -13,9 +22,12 @@
     padding: 20px 0 20px 0;
 }
 
+.sidebar .ps-sidebar-container a {
+    width: 100%;
+}
+
 .sidebar .ps-sidebar-container a:hover {
-    border-radius: 16px;
-    background-color: #c698ff;
+    background-color: #F3E5F5;
 }
 
 .sidebar svg {
@@ -23,14 +35,4 @@
     color: #800080;
     width: 40px;
     height: 40px;
-}
-
-html {
-    overflow-x: hidden;
-}
-
-@media only screen and (max-width: 720px) {
-    html {
-        overflow: hidden;
-    }
 }

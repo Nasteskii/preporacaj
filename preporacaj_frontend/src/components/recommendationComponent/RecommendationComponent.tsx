@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button, IconButton, TextField } from "@mui/material";
 import ModalComponent from "../modalComponent/ModalComponent";
-import { RecommendationMeta } from "../../types/RecommendationMeta";
 import { Recommendation } from "../../types/Recommendation";
 import { RecommendationComment } from "../../types/RecommendationComment";
 import ReactStars from "react-rating-stars-component";
@@ -15,12 +14,18 @@ import {
 } from "../../services/comments.service";
 import { useAuth } from "../../context/AuthContext";
 import { FiEdit, FiTrash2 } from "react-icons/fi";
+import { useParams } from "react-router-dom";
+import { RecommendationCategory } from "../../types/RecommendationCategory";
+import { fetchRecommendationCategoryByRecommendationId } from "../../services/recommendationCategories.service";
 
-function RecommendationComponent({ recommendationId }: RecommendationMeta) {
+function RecommendationComponent() {
   const { profile } = useAuth();
+  const { recommendationId } = useParams();
   const [showModal, setShowModal] = useState(false);
   const [modalText, setModalText] = useState("Дали сте сигурни?");
   const [modalInputs, setModalInputs] = useState<string[] | null>(null);
+  const [recommendationCategory, setRecommendationCategory] =
+    useState<RecommendationCategory | null>(null);
   const [recommendation, setRecommendation] = useState<Recommendation | null>(
     null,
   );
@@ -31,13 +36,19 @@ function RecommendationComponent({ recommendationId }: RecommendationMeta) {
   const [commentId, setCommentId] = useState<string | undefined>();
 
   const fetchData = () => {
-    fetchRecommendationById(recommendationId).then((response) =>
-      setRecommendation(response?.data),
-    );
+    if (recommendationId) {
+      fetchRecommendationCategoryByRecommendationId(recommendationId).then(
+        (response) => setRecommendationCategory(response?.data),
+      );
 
-    fetchCommentsByRecommendationId(recommendationId).then((response) =>
-      setComments(response?.data),
-    );
+      fetchRecommendationById(recommendationId).then((response) =>
+        setRecommendation(response?.data),
+      );
+
+      fetchCommentsByRecommendationId(recommendationId).then((response) =>
+        setComments(response?.data),
+      );
+    }
   };
 
   useEffect(() => {
@@ -46,25 +57,33 @@ function RecommendationComponent({ recommendationId }: RecommendationMeta) {
 
   const handleSubmit = async (event: any) => {
     event.preventDefault();
-    const commentDTO = {
-      profileId: profile?.id,
-      content: event.target.content.value,
-    };
-    await addComment(recommendationId, commentDTO);
-    fetchData();
-    event.target.content.value = "";
+    if (recommendationId) {
+      const commentDTO = {
+        profileId: profile?.id,
+        content: event.target.content.value,
+      };
+      await addComment(recommendationId, commentDTO);
+      fetchData();
+      event.target.content.value = "";
+    }
   };
 
   const availabilityRatingChanged = async (newRating: Int8Array) => {
-    await changeRating(recommendationId, newRating, "availability");
+    if (recommendationId) {
+      await changeRating(recommendationId, newRating, "availability");
+    }
   };
 
   const reliabilityRatingChanged = async (newRating: Int8Array) => {
-    await changeRating(recommendationId, newRating, "reliability");
+    if (recommendationId) {
+      await changeRating(recommendationId, newRating, "reliability");
+    }
   };
 
   const priceRatingChanged = async (newRating: Int8Array) => {
-    await changeRating(recommendationId, newRating, "price");
+    if (recommendationId) {
+      await changeRating(recommendationId, newRating, "price");
+    }
   };
 
   const openEditModal = (
@@ -116,171 +135,186 @@ function RecommendationComponent({ recommendationId }: RecommendationMeta) {
   };
 
   return (
-    <div>
-      {showModal && (
-        <ModalComponent
-          modalText={modalText}
-          modalInputs={modalInputs}
-          cancel={closeModal}
-          action={formAction}
-          recommendationId={recommendationId}
-          commentId={commentId}
-        />
-      )}
-      <div className="mb-10">
-        <div className="flex justify-end items-center h-8">
-          {profile &&
-            profile.role === "ROLE_SUPERUSER" &&
-            (recommendation?.status === "INACTIVE" ? (
-              <Button
-                variant="text"
-                color="success"
-                className="!mr-4"
-                onClick={() =>
-                  openActivationModal(
-                    "Активирај препорака?",
-                    "activateRecommendation",
-                  )
-                }
-              >
-                Активирај
-              </Button>
-            ) : (
-              <Button
-                variant="text"
-                color="warning"
-                className="!mr-4"
-                onClick={() =>
-                  openActivationModal(
-                    "Деактивирај препорака?",
-                    "deactivateRecommendation",
-                  )
-                }
-              >
-                Деактивирај
-              </Button>
-            ))}
-          {profile &&
-            (profile.email === recommendation?.profile.email ||
-              profile.role === "ROLE_SUPERUSER") && (
-              <div>
-                <IconButton
-                  aria-label="edit"
-                  onClick={() =>
-                    openEditModal("Промени препорака", "editRecommendation")
-                  }
-                  size="medium"
-                  color="secondary"
-                >
-                  <FiEdit />
-                </IconButton>
-                <IconButton
-                  aria-label="delete"
-                  onClick={() =>
-                    openDeleteModal("Избриши препорака", "deleteRecommendation")
-                  }
-                  size="medium"
-                  color="error"
-                >
-                  <FiTrash2 />
-                </IconButton>
-              </div>
-            )}
-        </div>
-        <h1 className="text-center text-3xl mb-8">{recommendation?.title}</h1>
-        <p className="bg-gray-light p-4 rounded-xl mb-4">
-          {recommendation?.recommendationContent}
-        </p>
-        <div className="flex flex-col gap-2">
-          <div>
-            <p className="text-purple text-md">
-              Остави рејтинг за достапност на производот
-            </p>
-            {recommendation && (
-              <ReactStars
-                count={5}
-                onChange={availabilityRatingChanged}
-                size={36}
-                isHalf={true}
-                value={Math.round(recommendation.availabilityRating * 2) / 2}
-                emptyIcon={<i className="far fa-star"></i>}
-                halfIcon={<i className="fa fa-star-half-alt"></i>}
-                fullIcon={<i className="fa fa-star"></i>}
-                activeColor="#ffd700"
-              />
-            )}
-          </div>
-          <div>
-            <p className="text-purple text-md">
-              Остави рејтинг за надежност на производот
-            </p>
-            {recommendation && (
-              <ReactStars
-                count={5}
-                onChange={reliabilityRatingChanged}
-                size={36}
-                isHalf={true}
-                value={Math.round(recommendation.reliabilityRating * 2) / 2}
-                emptyIcon={<i className="far fa-star"></i>}
-                halfIcon={<i className="fa fa-star-half-alt"></i>}
-                fullIcon={<i className="fa fa-star"></i>}
-                activeColor="#ffd700"
-              />
-            )}
-          </div>
-          <div>
-            <p className="text-purple text-md">
-              Остави рејтинг за цената на производот
-            </p>
-            {recommendation && (
-              <ReactStars
-                count={5}
-                onChange={priceRatingChanged}
-                size={36}
-                isHalf={true}
-                value={Math.round(recommendation.priceRating * 2) / 2}
-                emptyIcon={<i className="far fa-star"></i>}
-                halfIcon={<i className="fa fa-star-half-alt"></i>}
-                fullIcon={<i className="fa fa-star"></i>}
-                activeColor="#ffd700"
-              />
-            )}
-          </div>
-        </div>
+    <div className="bg-light-purple w-full py-12 overflow-auto">
+      <div className="text-center text-3xl mb-12 text-purple">
+        {recommendationCategory?.name}
       </div>
-      <div className="bg-gray-light p-4 rounded-xl">
-        <h2 className="text-purple text-xl mb-4">Коментари</h2>
-        {profile && (
-          <form onSubmit={handleSubmit} className="mb-12">
-            <p className="text-purple text-md">Остави коментар</p>
-            <TextField
-              id="commentInput"
-              name="content"
-              className="bg-silver !mb-3"
-              required
-              fullWidth
-              multiline
-              color="secondary"
-              inputProps={{
-                style: {
-                  WebkitTextFillColor: "black",
-                  color: "black",
-                },
-              }}
-            ></TextField>
-            <button type="submit" className="bg-purple text-white">
-              Коментирај
-            </button>
-          </form>
+      <div className="m-auto w-3/4">
+        {showModal && (
+          <ModalComponent
+            modalText={modalText}
+            modalInputs={modalInputs}
+            cancel={closeModal}
+            action={formAction}
+            recommendationId={recommendationId}
+            commentId={commentId}
+          />
         )}
-        <div>
-          {comments && comments.length > 0
-            ? comments.map((comment, index) => (
-                <div key={index} className="w-full mb-3">
-                  <div className="flex justify-between items-center">
-                    <h2 className="text-purple">
-                      {comment?.profile?.name} {comment?.profile?.surname}
-                    </h2>
+        <div className="mb-10">
+          <div className="flex justify-end items-center h-8">
+            {profile &&
+              profile.role === "ROLE_SUPERUSER" &&
+              (recommendation?.status === "INACTIVE" ? (
+                <Button
+                  variant="text"
+                  color="success"
+                  className="!mr-4"
+                  onClick={() =>
+                    openActivationModal(
+                      "Активирај препорака?",
+                      "activateRecommendation",
+                    )
+                  }
+                >
+                  Активирај
+                </Button>
+              ) : (
+                <Button
+                  variant="text"
+                  color="warning"
+                  className="!mr-4"
+                  onClick={() =>
+                    openActivationModal(
+                      "Деактивирај препорака?",
+                      "deactivateRecommendation",
+                    )
+                  }
+                >
+                  Деактивирај
+                </Button>
+              ))}
+            {profile &&
+              (profile.email === recommendation?.profile.email ||
+                profile.role === "ROLE_SUPERUSER") && (
+                <div>
+                  <IconButton
+                    aria-label="edit"
+                    onClick={() =>
+                      openEditModal("Промени препорака", "editRecommendation")
+                    }
+                    size="medium"
+                    color="secondary"
+                  >
+                    <FiEdit />
+                  </IconButton>
+                  <IconButton
+                    aria-label="delete"
+                    onClick={() =>
+                      openDeleteModal(
+                        "Избриши препорака?",
+                        "deleteRecommendation",
+                      )
+                    }
+                    size="medium"
+                    color="error"
+                  >
+                    <FiTrash2 />
+                  </IconButton>
+                </div>
+              )}
+          </div>
+          <h1 className="text-center text-3xl mb-8">{recommendation?.title}</h1>
+          <p className="bg-medium-purple p-4 rounded-xl mb-4">
+            {recommendation?.recommendationContent}
+          </p>
+          <div className="flex flex-col gap-2">
+            <div>
+              <p className="text-purple text-md">
+                Остави рејтинг за достапност на производот
+              </p>
+              {recommendation && (
+                <ReactStars
+                  count={5}
+                  onChange={availabilityRatingChanged}
+                  size={36}
+                  isHalf={true}
+                  value={Math.round(recommendation.availabilityRating * 2) / 2}
+                  emptyIcon={<i className="far fa-star"></i>}
+                  halfIcon={<i className="fa fa-star-half-alt"></i>}
+                  fullIcon={<i className="fa fa-star"></i>}
+                  activeColor="#ffd700"
+                  color="#E0E0E0"
+                />
+              )}
+            </div>
+            <div>
+              <p className="text-purple text-md">
+                Остави рејтинг за надежност на производот
+              </p>
+              {recommendation && (
+                <ReactStars
+                  count={5}
+                  onChange={reliabilityRatingChanged}
+                  size={36}
+                  isHalf={true}
+                  value={Math.round(recommendation.reliabilityRating * 2) / 2}
+                  emptyIcon={<i className="far fa-star"></i>}
+                  halfIcon={<i className="fa fa-star-half-alt"></i>}
+                  fullIcon={<i className="fa fa-star"></i>}
+                  activeColor="#ffd700"
+                  color="#E0E0E0"
+                />
+              )}
+            </div>
+            <div>
+              <p className="text-purple text-md">
+                Остави рејтинг за цената на производот
+              </p>
+              {recommendation && (
+                <ReactStars
+                  count={5}
+                  onChange={priceRatingChanged}
+                  size={36}
+                  isHalf={true}
+                  value={Math.round(recommendation.priceRating * 2) / 2}
+                  emptyIcon={<i className="far fa-star"></i>}
+                  halfIcon={<i className="fa fa-star-half-alt"></i>}
+                  fullIcon={<i className="fa fa-star"></i>}
+                  activeColor="#ffd700"
+                  color="#E0E0E0"
+                />
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="bg-medium-purple p-4 rounded-xl">
+          <h2 className="text-purple text-xl mb-4">Коментари</h2>
+          {profile && (
+            <form onSubmit={handleSubmit} className="mb-12">
+              <p className="text-purple text-md">Остави коментар</p>
+              <TextField
+                id="commentInput"
+                name="content"
+                className="bg-silver rounded !mb-3"
+                required
+                fullWidth
+                multiline
+                color="secondary"
+                inputProps={{
+                  style: {
+                    WebkitTextFillColor: "black",
+                    color: "black",
+                  },
+                }}
+              ></TextField>
+              <button type="submit" className="bg-purple text-white">
+                Коментирај
+              </button>
+            </form>
+          )}
+          <div>
+            {comments && comments.length > 0
+              ? comments.map((comment, index) => (
+                  <div
+                    key={index}
+                    className="flex justify-between items-center mb-3"
+                  >
+                    <div>
+                      <h2 className="text-purple">
+                        {comment?.profile?.name} {comment?.profile?.surname}
+                      </h2>
+                      <p>{comment.commentContent}</p>
+                    </div>
                     {profile &&
                       (profile.email === comment?.profile.email ||
                         profile.role === "ROLE_SUPERUSER") && (
@@ -317,10 +351,9 @@ function RecommendationComponent({ recommendationId }: RecommendationMeta) {
                         </div>
                       )}
                   </div>
-                  <p>{comment.commentContent}</p>
-                </div>
-              ))
-            : "Нема коментари"}
+                ))
+              : "Нема коментари"}
+          </div>
         </div>
       </div>
     </div>

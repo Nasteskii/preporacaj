@@ -16,6 +16,8 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-text-size-adjust: 100%;
+
+    overflow: hidden;
 }
 
 
@@ -32,6 +34,11 @@ a:hover {
 body {
     min-width: 320px;
     min-height: 100vh;
+    height: 100vh;
+
+    #root {
+        height: 100%;
+    }
 }
 
 h1 {
@@ -73,4 +80,9 @@ button:focus-visible {
     button {
         background-color: #f9f9f9;
     }
+}
+
+.jNvkxB {
+    overflow: unset !important;
+    white-space: unset !important;
 }

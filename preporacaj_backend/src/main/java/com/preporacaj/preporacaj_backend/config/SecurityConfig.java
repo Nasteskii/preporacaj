@@ -28,6 +28,7 @@ import static jakarta.servlet.DispatcherType.FORWARD;
 public class SecurityConfig {
     private final RequestMatcher[] publicEndpoints = {
             new AntPathRequestMatcher("/auth/**"),
+            new AntPathRequestMatcher("/api/recommendationCategories/public/**"),
             new AntPathRequestMatcher("/api/recommendations/public/**"),
             new AntPathRequestMatcher("/api/comments/public/**")
     };

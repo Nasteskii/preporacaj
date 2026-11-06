@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import TableComponent from "../tableComponent/TableComponent";
 import { Recommendation } from "../../types/Recommendation";
 import { fetchRecommendationsByProfileId } from "../../services/recommendations.service";
 import { useAuth } from "../../context/AuthContext";
+import ListItemComponent from "../listItemComponent/ListItemComponent";
 
 function MyRecommendationsComponent() {
   const { profile } = useAuth();
@@ -24,11 +24,11 @@ function MyRecommendationsComponent() {
 
   if (profile) {
     return (
-      <div className="bg-silver w-full py-12 overflow-auto">
+      <div className="bg-light-purple w-full py-12">
         <div className="text-center text-3xl mb-12 text-purple">
           Мои препораки
         </div>
-        <TableComponent
+        <ListItemComponent
           recommendations={recommendations}
           fetchData={fetchData}
         />

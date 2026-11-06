@@ -51,7 +51,7 @@ function SignupComponent() {
       setError("");
       setSuccess("Успешно се регистриравте!");
       setTimeout(function () {
-        navigate("/home");
+        navigate("/my-recommendations");
       }, 100);
     } catch (error) {
       setSuccess("");
@@ -60,7 +60,7 @@ function SignupComponent() {
   };
 
   return (
-    <div className="flex flex-col gap-4 justify-center items-center min-h-screen bg-silver">
+    <div className="bg-light-purple flex flex-col gap-4 justify-center items-center min-h-screen">
       <Card className="w-80 sm:w-96">
         <CardContent>
           <Typography

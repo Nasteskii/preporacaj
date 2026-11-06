@@ -1,6 +1,5 @@
 package com.preporacaj.preporacaj_backend.model;
 
-import com.preporacaj.preporacaj_backend.model.enumeration.RecommendationCategory;
 import com.preporacaj.preporacaj_backend.model.enumeration.Status;
 import jakarta.persistence.*;
 import lombok.*;
@@ -16,7 +15,7 @@ public class Recommendation {
 
     private String recommendationContent;
 
-    @Enumerated(EnumType.STRING)
+    @ManyToOne
     private RecommendationCategory recommendationCategory;
 
     @ManyToOne

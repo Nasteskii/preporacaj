@@ -6,7 +6,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 public interface CommentService {
-    Page<Comment> getAll(Pageable pageable);
     Page<Comment> getByRecommendationId(String recommendationId, Pageable pageable);
     Comment addComment(String recommendationId, CommentDto commentDto);
     Comment editComment(String commentId, String recommendationId, CommentDto commentDto);

@@ -2,17 +2,19 @@ package com.preporacaj.preporacaj_backend.service.impl;
 
 import com.preporacaj.preporacaj_backend.model.Profile;
 import com.preporacaj.preporacaj_backend.model.Recommendation;
+import com.preporacaj.preporacaj_backend.model.RecommendationCategory;
 import com.preporacaj.preporacaj_backend.model.dto.RecommendationDto;
-import com.preporacaj.preporacaj_backend.model.enumeration.RecommendationCategory;
 import com.preporacaj.preporacaj_backend.model.enumeration.Status;
 import com.preporacaj.preporacaj_backend.repository.ProfileRepository;
 import com.preporacaj.preporacaj_backend.repository.RecommendationRepository;
+import com.preporacaj.preporacaj_backend.service.RecommendationCategoryService;
 import com.preporacaj.preporacaj_backend.service.RecommendationService;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.NoSuchElementException;
 
 @Service
@@ -20,6 +22,7 @@ import java.util.NoSuchElementException;
 public class RecommendationServiceImpl implements RecommendationService {
     private final RecommendationRepository recommendationRepository;
     private final ProfileRepository profileRepository;
+    private final RecommendationCategoryService recommendationCategoryService;
 
     @Override
     public Page<Recommendation> getAll(Pageable pageable) {
@@ -27,12 +30,13 @@ public class RecommendationServiceImpl implements RecommendationService {
     }
 
     @Override
-    public Recommendation getByRecommendationId(String recommendationId) {
+    public Recommendation getRecommendationById(String recommendationId) {
         return recommendationRepository.findById(recommendationId).orElseThrow(NoSuchElementException::new);
     }
 
     @Override
-    public Page<Recommendation> getByCategory(RecommendationCategory recommendationCategory, Pageable pageable) {
+    public Page<Recommendation> getByCategoryId(String recommendationCategoryId, Pageable pageable) {
+        RecommendationCategory recommendationCategory = recommendationCategoryService.getByRecommendationCategoryId(recommendationCategoryId);
         return recommendationRepository.findAllByRecommendationCategory(recommendationCategory, pageable);
     }
 
@@ -48,7 +52,10 @@ public class RecommendationServiceImpl implements RecommendationService {
         Recommendation newRecommendation = new Recommendation();
         newRecommendation.setTitle(recommendationDto.getTitle());
         newRecommendation.setRecommendationContent(recommendationDto.getContent());
-        newRecommendation.setRecommendationCategory(recommendationDto.getCategory());
+
+        RecommendationCategory recommendationCategory = recommendationCategoryService.getByRecommendationCategoryId(recommendationDto.getRecommendationCategoryId());
+        newRecommendation.setRecommendationCategory(recommendationCategory);
+
         newRecommendation.setProfile(profile);
         return recommendationRepository.save(newRecommendation);
     }
@@ -58,7 +65,7 @@ public class RecommendationServiceImpl implements RecommendationService {
         Recommendation oldRecommendation = recommendationRepository.findById(recommendationId).orElseThrow(NoSuchElementException::new);
         oldRecommendation.setTitle(recommendationDto.getTitle());
         oldRecommendation.setRecommendationContent(recommendationDto.getContent());
-        oldRecommendation.setRecommendationCategory(recommendationDto.getCategory());
+
         return recommendationRepository.save(oldRecommendation);
     }
 

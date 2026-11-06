@@ -2,7 +2,6 @@ import DataTable from "react-data-table-component";
 import TextField from "@mui/material/TextField";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { Link, useLocation } from "react-router-dom";
-import RecommendationComponent from "../recommendationComponent/RecommendationComponent";
 import { FiPlus, FiTrash2 } from "react-icons/fi";
 import { IconButton } from "@mui/material";
 import ModalComponent from "../modalComponent/ModalComponent";
@@ -38,41 +37,45 @@ const theme = createTheme({
 const customStyles = {
   subHeader: {
     style: {
-      background: "#f3f8ff",
+      background: "#F3E5F5",
       justifyContent: "align-right",
       marginBottom: "16px",
-      padding: "0",
+      padding: "2px",
     },
   },
   headCells: {
     style: {
-      background: "#f3f8ff",
+      background: "#E1BEE7",
       color: "purple",
       fontSize: "18px",
     },
   },
   rows: {
     style: {
-      background: "#f3f8ff",
+      background: "#E1BEE7",
       height: "70px",
       fontSize: "16px",
     },
   },
   pagination: {
     style: {
-      background: "#f3f8ff",
+      background: "#F3E5F5",
       color: "purple",
       fontSize: "16px",
     },
   },
   noData: {
     style: {
-      background: "#f3f8ff",
+      background: "#F3E5F5",
     },
   },
 };
 
-function TableComponent({ recommendations, fetchData }: RecommendationsList) {
+function TableComponent({
+  recommendationCategoryId,
+  recommendations,
+  fetchData,
+}: RecommendationsList) {
   const location = useLocation();
   const path = location.pathname;
   const { profile } = useAuth();
@@ -98,13 +101,27 @@ function TableComponent({ recommendations, fetchData }: RecommendationsList) {
           email: item.profile.email,
           fullName: item.profile.name + " " + item.profile.surname,
           title: item.title,
-          rating:
+          availabilityRating:
+            item.availabilityRating === 0
+              ? "Нема рејтинг"
+              : item.availabilityRating.toFixed(2),
+          reliabilityRating:
+            item.availabilityRating === 0
+              ? "Нема рејтинг"
+              : item.availabilityRating.toFixed(2),
+          priceRating:
+            item.availabilityRating === 0
+              ? "Нема рејтинг"
+              : item.availabilityRating.toFixed(2),
+          overallRating:
             item.overallRating === 0
               ? "Нема рејтинг"
               : item.overallRating.toFixed(2),
           status: item.status === "ACTIVE" ? "АКТИВНА" : "НЕАКТИВНА",
         }));
       setData(newData);
+    } else {
+      setData([]);
     }
   }, [recommendations, profile]);
 
@@ -135,7 +152,19 @@ function TableComponent({ recommendations, fetchData }: RecommendationsList) {
         email: item.profile.email,
         fullName: item.profile.name + " " + item.profile.surname,
         title: item.title,
-        rating:
+        availabilityRating:
+          item.availabilityRating === 0
+            ? "Нема рејтинг"
+            : item.availabilityRating.toFixed(2),
+        reliabilityRating:
+          item.availabilityRating === 0
+            ? "Нема рејтинг"
+            : item.availabilityRating.toFixed(2),
+        priceRating:
+          item.availabilityRating === 0
+            ? "Нема рејтинг"
+            : item.availabilityRating.toFixed(2),
+        overallRating:
           item.overallRating === 0
             ? "Нема рејтинг"
             : item.overallRating.toFixed(2),
@@ -145,6 +174,21 @@ function TableComponent({ recommendations, fetchData }: RecommendationsList) {
     }
   };
 
+  const sortByRatingHelperFunction = (
+    firstValue: string,
+    secondValue: string,
+  ) => {
+    const isFirstString = isNaN(Number(firstValue));
+    const isSecondString = isNaN(Number(secondValue));
+
+    if (isFirstString && !isSecondString) {
+      return -1;
+    } else if (!isFirstString && isSecondString) {
+      return 1;
+    }
+
+    return secondValue > firstValue ? -1 : secondValue < firstValue ? 1 : 0;
+  };
   const openAddModal = () => {
     setShowModal(true);
     setModalText("Додади препорака");
@@ -155,7 +199,7 @@ function TableComponent({ recommendations, fetchData }: RecommendationsList) {
 
   const openDeleteModal = (recommendationId: string) => {
     setShowModal(true);
-    setModalText("Избриши препорака");
+    setModalText("Избриши препорака?");
     setFormAction("deleteRecommendation");
     setModalInputs(null);
     setRecommendationId(recommendationId);
@@ -184,7 +228,7 @@ function TableComponent({ recommendations, fetchData }: RecommendationsList) {
           label="Search"
           variant="outlined"
           size="small"
-          className="w-96 !ml-auto"
+          className="bg-medium-purple rounded w-96 !ml-auto"
           value={searchText}
           onChange={handleSearch}
         />
@@ -200,38 +244,86 @@ function TableComponent({ recommendations, fetchData }: RecommendationsList) {
       cell: (row: any) => (
         <Link
           to={`${row.id !== "Нема податоци" ? row.id : ""}`}
-          className="no-underline text-black hover:text-purple w-full h-full py-6"
+          className="bg-medium-purple text-black hover:text-purple w-full"
         >
           {row.title}
         </Link>
       ),
     },
     {
-      name: "Рејтинг",
-      selector: (row: any) => row.rating,
+      name: "Рејтинг за достапност",
+      selector: (row: any) => row.availabilityRating,
       sortable: true,
       cell: (row: any) => (
         <Link
           to={`${row.id !== "Нема податоци" ? row.id : ""}`}
-          className="no-underline text-black hover:text-purple w-full h-full py-6"
+          className="bg-medium-purple text-black hover:text-purple w-full"
         >
-          {row.rating}
+          {row.availabilityRating}
         </Link>
       ),
       sortFunction: (firstRow: any, secondRow: any) => {
-        const firstValue = firstRow.rating;
-        const secondValue = secondRow.rating;
+        const firstValue = firstRow.availabilityRating;
+        const secondValue = secondRow.availabilityRating;
 
-        const isFirstString = isNaN(Number(firstValue));
-        const isSecondString = isNaN(Number(secondValue));
+        return sortByRatingHelperFunction(firstValue, secondValue);
+      },
+    },
+    {
+      name: "Рејтинг за надежност",
+      selector: (row: any) => row.reliabilityRating,
+      sortable: true,
+      cell: (row: any) => (
+        <Link
+          to={`${row.id !== "Нема податоци" ? row.id : ""}`}
+          className="bg-medium-purple text-black hover:text-purple w-full"
+        >
+          {row.reliabilityRating}
+        </Link>
+      ),
+      sortFunction: (firstRow: any, secondRow: any) => {
+        const firstValue = firstRow.reliabilityRating;
+        const secondValue = secondRow.reliabilityRating;
 
-        if (isFirstString && !isSecondString) {
-          return -1;
-        } else if (!isFirstString && isSecondString) {
-          return 1;
-        }
+        return sortByRatingHelperFunction(firstValue, secondValue);
+      },
+    },
+    {
+      name: "Рејтинг за цена",
+      selector: (row: any) => row.priceRating,
+      sortable: true,
+      cell: (row: any) => (
+        <Link
+          to={`${row.id !== "Нема податоци" ? row.id : ""}`}
+          className="bg-medium-purple text-black hover:text-purple w-full"
+        >
+          {row.priceRating}
+        </Link>
+      ),
+      sortFunction: (firstRow: any, secondRow: any) => {
+        const firstValue = firstRow.priceRating;
+        const secondValue = secondRow.priceRating;
 
-        return secondValue > firstValue ? -1 : secondValue < firstValue ? 1 : 0;
+        return sortByRatingHelperFunction(firstValue, secondValue);
+      },
+    },
+    {
+      name: "Вкупен Рејтинг",
+      selector: (row: any) => row.overallRating,
+      sortable: true,
+      cell: (row: any) => (
+        <Link
+          to={`${row.id !== "Нема податоци" ? row.id : ""}`}
+          className="bg-medium-purple text-black hover:text-purple w-full"
+        >
+          {row.overallRating}
+        </Link>
+      ),
+      sortFunction: (firstRow: any, secondRow: any) => {
+        const firstValue = firstRow.overallRating;
+        const secondValue = secondRow.overallRating;
+
+        return sortByRatingHelperFunction(firstValue, secondValue);
       },
     },
     {
@@ -241,7 +333,7 @@ function TableComponent({ recommendations, fetchData }: RecommendationsList) {
       cell: (row: any) => (
         <Link
           to={`${row.id !== "Нема податоци" ? row.id : ""}`}
-          className="no-underline text-black hover:text-purple w-full h-full py-6"
+          className="bg-medium-purple text-black hover:text-purple w-full"
         >
           {row.fullName}
         </Link>
@@ -256,7 +348,7 @@ function TableComponent({ recommendations, fetchData }: RecommendationsList) {
             cell: (row: any) => (
               <Link
                 to={`${row.id !== "Нема податоци" ? row.id : ""}`}
-                className="no-underline text-black hover:text-purple w-full h-full py-6"
+                className="no-underline text-black hover:text-purple w-full"
               >
                 {row.status}
               </Link>
@@ -267,6 +359,7 @@ function TableComponent({ recommendations, fetchData }: RecommendationsList) {
     ...(profile
       ? [
           {
+            width: "50px",
             cell: (row: any) =>
               profile.email === row.email ||
               profile.role === "ROLE_SUPERUSER" ? (
@@ -284,54 +377,33 @@ function TableComponent({ recommendations, fetchData }: RecommendationsList) {
       : []),
   ];
 
-  const allowedPaths = [
-    "/my-recommendations",
-    "/vehicles",
-    "/home-appliances",
-    "/books",
-    "/IT",
-  ];
-
-  if (allowedPaths.includes(path)) {
-    return (
-      <div className="w-3/4 m-auto">
-        {showModal && (
-          <ModalComponent
-            modalText={modalText}
-            modalInputs={modalInputs}
-            action={formAction}
-            cancel={closeModal}
-            recommendationId={recommendationId}
-          />
-        )}
-        <DataTable
-          defaultSortFieldId={2}
-          defaultSortAsc={false}
-          pagination
-          responsive
-          subHeader
-          subHeaderWrap
-          subHeaderComponent={subHeaderComponent}
-          columns={columns}
-          data={data}
-          customStyles={customStyles}
-          noDataComponent={<h2 className="text-lg">Нема препораки</h2>}
-        />
-      </div>
-    );
-  } else {
-    const recommendationType = path.substring(1, path.lastIndexOf("/"));
-    const recommendationId = path.substring(path.lastIndexOf("/") + 1);
-
-    return (
-      <div className="w-3/4 m-auto">
-        <RecommendationComponent
-          recommendationType={recommendationType}
+  return (
+    <div className="w-4/5 m-auto">
+      {showModal && (
+        <ModalComponent
+          modalText={modalText}
+          modalInputs={modalInputs}
+          action={formAction}
+          cancel={closeModal}
+          recommendationCategoryId={recommendationCategoryId}
           recommendationId={recommendationId}
         />
-      </div>
-    );
-  }
+      )}
+      <DataTable
+        defaultSortFieldId={5}
+        defaultSortAsc={false}
+        pagination
+        responsive
+        subHeader
+        subHeaderWrap
+        subHeaderComponent={subHeaderComponent}
+        columns={columns}
+        data={data}
+        customStyles={customStyles}
+        noDataComponent={<h2 className="text-lg">Нема препораки</h2>}
+      />
+    </div>
+  );
 }
 
 export default TableComponent;
