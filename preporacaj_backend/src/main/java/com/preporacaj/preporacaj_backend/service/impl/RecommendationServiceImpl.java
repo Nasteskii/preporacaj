@@ -13,9 +13,9 @@ import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.NoSuchElementException;
+import java.util.*;
 
 @Service
 @AllArgsConstructor
@@ -34,10 +34,30 @@ public class RecommendationServiceImpl implements RecommendationService {
         return recommendationRepository.findById(recommendationId).orElseThrow(NoSuchElementException::new);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public Page<Recommendation> getByCategoryId(String recommendationCategoryId, Pageable pageable) {
         RecommendationCategory recommendationCategory = recommendationCategoryService.getByRecommendationCategoryId(recommendationCategoryId);
-        return recommendationRepository.findAllByRecommendationCategory(recommendationCategory, pageable);
+
+        Set<String> categoryIds = getAllCategoryIds(recommendationCategory);
+        return recommendationRepository.findAllByRecommendationCategory_IdIn(categoryIds, pageable);
+    }
+
+    private Set<String> getAllCategoryIds(RecommendationCategory category) {
+        Set<String> categoryIds = new HashSet<>();
+
+        Queue<RecommendationCategory> categories = new LinkedList<>();
+        categories.add(category);
+
+        while (!categories.isEmpty()) {
+            RecommendationCategory current = categories.poll();
+
+            if (categoryIds.add(current.getId())) {
+                categories.addAll(current.getSubCategories());
+            }
+        }
+
+        return categoryIds;
     }
 
     @Override

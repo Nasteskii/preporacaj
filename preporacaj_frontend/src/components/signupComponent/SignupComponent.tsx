@@ -63,16 +63,16 @@ function SignupComponent() {
     <div className="bg-light-purple flex flex-col gap-4 justify-center items-center min-h-screen">
       <Card className="w-80 sm:w-96">
         <CardContent>
-          <Typography
-            variant="h4"
-            color="secondary"
-            className="text-center !mb-4"
-          >
-            <Link to="/home" className="text-purple hover:text-purple">
+          <Typography variant="h4" className="text-center !mb-4">
+            <Link to="/home" className="text-primary hover:text-secondary">
               Препорачај
             </Link>
           </Typography>
-          <form onSubmit={handleSignup} className="space-y-4">
+          <form
+            onSubmit={handleSignup}
+            className="space-y-4"
+            autoComplete="off"
+          >
             <TextField
               label="Емаил"
               type="email"
@@ -82,6 +82,7 @@ function SignupComponent() {
               required
               fullWidth
               color="secondary"
+              autoComplete="off"
             />
             <TextField
               label="Лозинка"
@@ -92,6 +93,7 @@ function SignupComponent() {
               required
               fullWidth
               color="secondary"
+              autoComplete="new-password"
             />
             <TextField
               label="Повторете ја лозинката"
@@ -131,7 +133,10 @@ function SignupComponent() {
             </Button>
           </form>
           <Typography variant="body1" className="text-center !mt-2">
-            Веќе сте регистрирани? <Link to="/login">Најави се</Link>
+            Веќе сте регистрирани?{" "}
+            <Link to="/login" className="text-primary hover:text-secondary">
+              Најави се
+            </Link>
           </Typography>
         </CardContent>
       </Card>

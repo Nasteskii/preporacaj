@@ -214,7 +214,7 @@ function RecommendationComponent() {
               )}
           </div>
           <h1 className="text-center text-3xl mb-8">{recommendation?.title}</h1>
-          <p className="bg-medium-purple p-4 rounded-xl mb-4">
+          <p className="bg-surface p-4 rounded-xl mb-4">
             {recommendation?.recommendationContent}
           </p>
           <div className="flex flex-col gap-2">
@@ -277,7 +277,7 @@ function RecommendationComponent() {
             </div>
           </div>
         </div>
-        <div className="bg-medium-purple p-4 rounded-xl">
+        <div className="bg-surface p-4 rounded-xl">
           <h2 className="text-purple text-xl mb-4">Коментари</h2>
           {profile && (
             <form onSubmit={handleSubmit} className="mb-12">
@@ -297,7 +297,10 @@ function RecommendationComponent() {
                   },
                 }}
               ></TextField>
-              <button type="submit" className="bg-purple text-white">
+              <button
+                type="submit"
+                className="bg-primary hover:bg-primary-hover text-white"
+              >
                 Коментирај
               </button>
             </form>

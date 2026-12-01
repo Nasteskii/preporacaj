@@ -28,6 +28,7 @@ import { RecommendationCategory } from "../../types/RecommendationCategory";
 import RecommendationCategoryComponent from "../recommendationCategoryComponent/RecommendationCategoryComponent";
 import RecommendationComponent from "../recommendationComponent/RecommendationComponent";
 import { FcBinoculars } from "react-icons/fc";
+import ThemeToggleSwitch from "../themeToggler/ThemeToggleSwitch";
 
 function SideMenuComponent() {
   const { profile } = useAuth();
@@ -113,7 +114,7 @@ function SideMenuComponent() {
 
   return (
     <div className="flex flex-col h-full">
-      <AppBar className="!bg-white !text-deep-purple !shadow-lg !static h-16">
+      <AppBar className="!bg-appbar !text-text-primary !shadow-lg !static h-16">
         <Toolbar>
           <IconButton
             size="large"
@@ -127,11 +128,12 @@ function SideMenuComponent() {
           </IconButton>
           <Link
             to="/home"
-            className="text-deep-purple hover:text-dark-purple text-2xl sm:text-3xl font-light flex flex-nowrap items-center md:ml-4"
+            className="text-primary hover:text-secondary text-2xl sm:text-3xl font-light flex flex-nowrap items-center md:ml-4"
           >
             <FcBinoculars className="w-12 h-12 border-r border-r-gray-light m-2 pr-2" />
-            Recommend
+            Препораки
           </Link>
+
           {profile ? (
             <div className="flex ml-auto">
               <div className="m-auto hidden sm:block">
@@ -183,18 +185,21 @@ function SideMenuComponent() {
           ) : (
             <Link
               to="/login"
-              className="text-deep-purple hover:text-dark-purple text-lg ml-auto"
+              className="text-text-primary hover:text-text-secondary text-lg ml-auto"
             >
               Најави се
             </Link>
           )}
+          <div className="ml-4">
+            <ThemeToggleSwitch />
+          </div>
         </Toolbar>
       </AppBar>
       <div className="flex h-full overflow-auto">
         <div>
           <Sidebar
             className={`
-                sidebar h-full !duration-300 !ease-in-out
+                sidebar h-full !duration-300 !ease-in-out !border-r-0
                 ${menuCollapse ? "!min-w-0 !w-0" : "w-[248px]"}`}
             collapsed={menuCollapse}
           >
@@ -205,14 +210,14 @@ function SideMenuComponent() {
                   component={<Link to="/my-recommendations" />}
                   className={
                     path.includes("my-recommendations")
-                      ? "bg-light-purple text-purple border-l-4 border-deep-purple mb-6"
+                      ? "bg-medium-purple border-l-4 border-deep-purple mb-6"
                       : "mb-6"
                   }
                 >
                   Мои препораки
                 </MenuItem>
               )}
-              <h3 className="text-lg text-deep-purple px-5">Категории</h3>
+              <h3 className="text-lg text-primary px-5">Категории</h3>
               {recommendationCategories.length > 0 &&
                 recommendationCategories.map(
                   (recommendationCategory, index) => {
@@ -226,7 +231,7 @@ function SideMenuComponent() {
                           }}
                           className={`flex justify-between items-center ${
                             path.includes(recommendationCategory.id)
-                              ? "bg-light-purple text-purple border-l-4 border-deep-purple"
+                              ? "bg-medium-purple text-purple border-l-4 border-deep-purple"
                               : ""
                           }`}
                         >
@@ -250,7 +255,7 @@ function SideMenuComponent() {
                                   onClick={() => navigate(`${sub.id}`)}
                                   className={`flex justify-between items-center text-sm ${
                                     path.includes(sub.id)
-                                      ? "bg-light-purple text-purple border-l-4 border-deep-purple"
+                                      ? "bg-medium-purple text-purple border-l-4 border-deep-purple"
                                       : ""
                                   }`}
                                 >

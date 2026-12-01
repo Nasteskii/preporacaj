@@ -54,12 +54,8 @@ function LoginComponent() {
     <div className="bg-light-purple flex flex-col gap-4 justify-center items-center min-h-screen">
       <Card className="w-80 sm:w-96">
         <CardContent>
-          <Typography
-            variant="h4"
-            color="secondary"
-            className="text-center !mb-4"
-          >
-            <Link to="/home" className="text-purple hover:text-purple">
+          <Typography variant="h4" className="text-center !mb-4">
+            <Link to="/home" className="text-primary hover:text-secondary">
               Препорачај
             </Link>
           </Typography>
@@ -77,6 +73,15 @@ function LoginComponent() {
               InputLabelProps={{
                 shrink: true,
               }}
+              sx={{
+                "& input:-webkit-autofill": {
+                  WebkitBoxShadow:
+                    "0 0 0 100px var(--color-input-background) inset",
+                  WebkitTextFillColor: "var(--color-text-primary)",
+                  caretColor: "var(--color-text-primary)",
+                  borderRadius: "inherit",
+                },
+              }}
             />
             <TextField
               label="Лозинка"
@@ -91,6 +96,15 @@ function LoginComponent() {
               InputLabelProps={{
                 shrink: true,
               }}
+              sx={{
+                "& input:-webkit-autofill": {
+                  WebkitBoxShadow:
+                    "0 0 0 100px var(--color-input-background) inset",
+                  WebkitTextFillColor: "var(--color-text-primary)",
+                  caretColor: "var(--color-text-primary)",
+                  borderRadius: "inherit",
+                },
+              }}
             />
             <Button
               type="submit"
@@ -103,7 +117,7 @@ function LoginComponent() {
           </form>
           <Typography variant="body1" className="text-center !mt-2">
             Не сте регистрирани?{" "}
-            <Link to="/signup" color="secondary">
+            <Link to="/signup" className="text-primary hover:text-secondary">
               Регистрирај се
             </Link>
           </Typography>

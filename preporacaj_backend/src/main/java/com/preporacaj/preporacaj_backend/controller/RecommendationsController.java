@@ -37,7 +37,7 @@ public class RecommendationsController {
     }
 
     @GetMapping("/public/recommendationCategory/{recommendationCategoryId}")
-    public List<Recommendation> getByCategoryId(@PathVariable String recommendationCategoryId, Pageable pageable) {
+    public List<Recommendation> getByCategoryOrParentCategoryId(@PathVariable String recommendationCategoryId, Pageable pageable) {
         return recommendationService.getByCategoryId(recommendationCategoryId, pageable).getContent();
     }
 

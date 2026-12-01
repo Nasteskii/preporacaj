@@ -8,7 +8,7 @@
 }
 
 .sidebar .ps-sidebar-container {
-    background-color: white;
+    @apply bg-sidebar
 }
 
 .sidebar .ps-sidebar-container .ps-menu-root {
@@ -27,7 +27,7 @@
 }
 
 .sidebar .ps-sidebar-container a:hover {
-    background-color: #F3E5F5;
+    background-color: var(--color-sidebar-active);
 }
 
 .sidebar svg {

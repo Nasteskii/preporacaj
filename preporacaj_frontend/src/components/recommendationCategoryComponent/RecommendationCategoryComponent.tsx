@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import TableComponent from "../tableComponent/TableComponent";
 import { Recommendation } from "../../types/Recommendation";
 import { fetchRecommendationsByCategoryId } from "../../services/recommendations.service";
 import { RecommendationCategoryProps } from "../../types/RecommendationCategoryProps";
 import { useParams } from "react-router-dom";
 import { RecommendationCategory } from "../../types/RecommendationCategory";
+import ListItemComponent from "../listItemComponent/ListItemComponent";
 
 function RecommendationCategoryComponent({
   recommendationCategories,
@@ -46,7 +46,7 @@ function RecommendationCategoryComponent({
       <div className="text-center text-3xl mb-12 text-purple">
         {selectedRecommendationCategory?.name}
       </div>
-      <TableComponent
+      <ListItemComponent
         recommendationCategoryId={recommendationCategoryId}
         recommendations={recommendations}
         fetchData={fetchData}

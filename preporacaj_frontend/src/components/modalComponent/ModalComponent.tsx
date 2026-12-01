@@ -93,10 +93,10 @@ const ModalComponent = ({
 
   return (
     <>
-      <div className="bg-light-purple fixed top-0 left-0 w-full h-full z-10 opacity-70"></div>
-      <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-fit h-fit z-10 rounded-lg bg-gray-dark flex justify-center items-center backdrop-blur">
+      <div className="bg-white fixed inset-0 w-full h-full z-10 bg-black/30 backdrop-blur-sm"></div>
+      <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-fit h-fit bg-dialog text-text-primary rounded-lg flex justify-center items-center shadow-2xl border border-border">
         <div className="bg-transparent px-10 py-5 rounded-lg w-fit">
-          <div className="modal-content text-center text-white">
+          <div className="modal-content text-center text-text-primary">
             <h1 className="text-xl mb-4">{modalText}</h1>
           </div>
           <div>
@@ -113,13 +113,15 @@ const ModalComponent = ({
                       defaultValue={modalInputs[0]}
                       autoFocus
                       required
+                      disableUnderline
                       fullWidth
                       color="secondary"
-                      style={{ color: "white" }}
                       sx={{
-                        "&:before": { borderBottom: "1px solid #fff" },
-                        "&:hover:not(.Mui-disabled):before": {
-                          borderBottom: "1px solid #fff",
+                        padding: "5px",
+                        border: "1px solid #E5DFEB",
+                        borderRadius: "8px",
+                        "&:hover:not(.Mui-disabled)": {
+                          border: "1px solid #6D3BA5",
                         },
                       }}
                     />
@@ -136,15 +138,20 @@ const ModalComponent = ({
                         action !== "editRecommendation"
                       }
                       required
+                      disableUnderline
                       fullWidth
                       color="secondary"
                       multiline
-                      style={{ color: "white" }}
+                      rows={3}
                       sx={{
-                        "&:before": { borderBottom: "1px solid #fff" },
-                        "&:hover:not(.Mui-disabled):before": {
-                          borderBottom: "1px solid #fff",
+                        padding: "5px",
+                        "margin-top": "20px",
+                        border: "1px solid #E5DFEB",
+                        "&:hover:not(.Mui-disabled)": {
+                          border: "1px solid #6D3BA5",
                         },
+                        borderRadius: "8px",
+                        cursor: "pointer",
                       }}
                     />
                   )}
@@ -155,11 +162,14 @@ const ModalComponent = ({
                     <>
                       <button
                         type="submit"
-                        className="bg-deep-purple text-white"
+                        className="bg-button-primary hover:bg-button-primary-hover text-button-primary-text"
                       >
                         Потврди
                       </button>
-                      <button className="bg-metal text-white" onClick={cancel}>
+                      <button
+                        className="bg-button-cancel hover:bg-button-cancel-hover text-button-cancel-text"
+                        onClick={cancel}
+                      >
                         Откажи
                       </button>
                     </>
@@ -167,11 +177,14 @@ const ModalComponent = ({
                     <>
                       <button
                         type="submit"
-                        className="bg-deep-purple text-white"
+                        className="bg-button-primary hover:bg-button-primary-hover text-button-primary-text"
                       >
                         Додади
                       </button>
-                      <button className="bg-metal text-white" onClick={cancel}>
+                      <button
+                        className="bg-button-cancel hover:bg-button-cancel-hover text-button-cancel-text"
+                        onClick={cancel}
+                      >
                         Откажи
                       </button>
                     </>
@@ -181,13 +194,16 @@ const ModalComponent = ({
             ) : (
               <form onSubmit={handleSubmit}>
                 <div className="mt-5 justify-center flex gap-4">
-                  <button className="bg-metal text-white" onClick={cancel}>
+                  <button
+                    className="bg-button-cancel hover:bg-button-cancel-hover text-button-cancel-text"
+                    onClick={cancel}
+                  >
                     Откажи
                   </button>
                   <button
                     onClick={confirm}
                     type="submit"
-                    className="bg-deep-purple text-white"
+                    className="bg-button-primary hover:bg-button-primary-hover text-button-primary-text"
                     autoFocus
                   >
                     Потврди
