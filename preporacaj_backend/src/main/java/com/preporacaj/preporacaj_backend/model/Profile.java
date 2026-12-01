@@ -17,12 +17,17 @@ public class Profile implements UserDetails {
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(nullable = false)
     private String id;
+
     @Column(unique = true, length = 100, nullable = false)
     private String email;
+
     @Column(nullable = false)
     private String password;
+
     private String name;
+
     private String surname;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;

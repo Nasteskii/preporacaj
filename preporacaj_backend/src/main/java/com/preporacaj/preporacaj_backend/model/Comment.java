@@ -11,10 +11,13 @@ public class Comment {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
+
     @ManyToOne
     private Profile profile;
+
     @ManyToOne
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Recommendation recommendation;
+
     private String commentContent;
 }

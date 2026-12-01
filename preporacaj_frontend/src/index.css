@@ -1,21 +1,118 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-    font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-    line-height: 1.5;
-    font-weight: 400;
+    /* Backgrounds and surfaces */
+    --color-primary: #6D3BA5;
+    --color-background: #F8F7FC;
+    --color-appbar: #FFFFFF;
+    --color-sidebar: #F1EAF9;
+    --color-sidebar-active: #E6D8F5;
+    --color-surface: #FFFFFF;
+    --color-dialog: #FFFFFF;
+
+    --color-backdrop: rgb(248 247 252 / 70%);
+
+    /* Tables */
+    --color-table: #FFFFFF;
+    --color-table-header: #F1EAF9;
+
+    /* Borders */
+    --color-border: #E5DFEB;
+
+    /* Text */
+    --color-text-primary: #25212B;
+    --color-text-secondary: #77717E;
+    --color-text-disabled: #AAA4B0;
+
+    /* Inputs */
+    --color-input-background: #FFFFFF;
+    --color-input-border: #D8D0E2;
+    --color-input-focus: #6D3BA5;
+
+    /* Buttons */
+    --color-button-primary: #6D3BA5;
+    --color-button-primary-hover: #542B8C;
+    --color-button-primary-text: #FFFFFF;
+
+    --color-button-cancel: #F1EAF9;
+    --color-button-cancel-hover: #E6D8F5;
+    --color-button-cancel-text: #542B8C;
+
+    /* Icons */
+    --color-sidebar-icon: #6D3BA5;
+
+    /* Status */
+    --color-success: #2E7D32;
+    --color-warning: #ED6C02;
+    --color-error: #D32F2F;
+    --color-info: #0288D1;
 
     color-scheme: light dark;
     color: rgba(255, 255, 255, 0.87);
     background-color: #242424;
+
+    /*fonts*/
+    font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    font-weight: 400;
 
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-text-size-adjust: 100%;
+
+    /*overflow*/
+    overflow: hidden;
+}
+
+.dark {
+    /* Backgrounds and surfaces */
+    --color-primary: #8052AA;
+    --color-background: #15131B;
+    --color-appbar: #211D29;
+    --color-sidebar: #191620;
+    --color-sidebar-active: #3B2B4D;
+    --color-surface: #211D29;
+    --color-dialog: #292430;
+
+    /* Tables */
+    --color-table: #211D29;
+    --color-table-header: #30283A;
+
+    /* Borders */
+    --color-border: #39313F;
+
+    /* Text */
+    --color-text-primary: #F2EEF6;
+    --color-text-secondary: #B4AABF;
+    --color-text-disabled: #77717F;
+
+    /* Inputs */
+    --color-input-background: #211D29;
+    --color-input-border: #51475C;
+    --color-input-focus: #B68AD9;
+
+    /* Buttons */
+    --color-button-primary: #8052AA;
+    --color-button-primary-hover: #9668C0;
+    --color-button-primary-text: #FFFFFF;
+
+    --color-button-cancel: #39313F;
+    --color-button-cancel-hover: #51475C;
+    --color-button-cancel-text: #F2EEF6;
+
+    /* Icons */
+    --color-sidebar-icon: #C5A0E8;
+
+    /* Status */
+    --color-success: #81C784;
+    --color-warning: #FFB74D;
+    --color-error: #EF9A9A;
+    --color-info: #64B5F6;
 }
 
 
@@ -32,6 +129,11 @@ a:hover {
 body {
     min-width: 320px;
     min-height: 100vh;
+    height: 100vh;
+
+    #root {
+        height: 100%;
+    }
 }
 
 h1 {
@@ -73,4 +175,9 @@ button:focus-visible {
     button {
         background-color: #f9f9f9;
     }
+}
+
+.jNvkxB {
+    overflow: unset !important;
+    white-space: unset !important;
 }

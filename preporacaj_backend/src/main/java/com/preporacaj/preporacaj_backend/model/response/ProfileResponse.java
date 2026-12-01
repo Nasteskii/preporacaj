@@ -8,8 +8,12 @@ import lombok.Data;
 @AllArgsConstructor
 public class ProfileResponse {
     private String id;
+
     private String email;
+
     private String name;
+
     private String surname;
+
     private Role role;
 }

@@ -2,7 +2,6 @@ package com.preporacaj.preporacaj_backend.controller;
 
 import com.preporacaj.preporacaj_backend.model.Recommendation;
 import com.preporacaj.preporacaj_backend.model.dto.RecommendationDto;
-import com.preporacaj.preporacaj_backend.model.enumeration.RecommendationCategory;
 import com.preporacaj.preporacaj_backend.model.enumeration.Status;
 import com.preporacaj.preporacaj_backend.service.RecommendationService;
 import lombok.AllArgsConstructor;
@@ -30,16 +29,16 @@ public class RecommendationsController {
     @GetMapping("/public/{recommendationId}")
     public ResponseEntity<Recommendation> getById(@PathVariable String recommendationId) {
         try {
-            return new ResponseEntity<>(recommendationService.getByRecommendationId(recommendationId),
+            return new ResponseEntity<>(recommendationService.getRecommendationById(recommendationId),
                     HttpStatus.OK);
         } catch (NoSuchElementException e) {
             return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
         }
     }
 
-    @GetMapping("/public/category/{recommendationCategory}")
-    public List<Recommendation> getByCategory(@PathVariable RecommendationCategory recommendationCategory, Pageable pageable) {
-        return recommendationService.getByCategory(recommendationCategory, pageable).getContent();
+    @GetMapping("/public/recommendationCategory/{recommendationCategoryId}")
+    public List<Recommendation> getByCategoryOrParentCategoryId(@PathVariable String recommendationCategoryId, Pageable pageable) {
+        return recommendationService.getByCategoryId(recommendationCategoryId, pageable).getContent();
     }
 
     @GetMapping("/public/profile/{profileId}")

@@ -8,6 +8,12 @@ import {
 } from "../../services/recommendations.service";
 import { deleteComment, editComment } from "../../services/comments.service";
 import { useAuth } from "../../context/AuthContext";
+import {
+  addRecommendationCategory,
+  addRecommendationCategoryChild,
+  deleteRecommendationCategory,
+  editRecommendationCategory,
+} from "../../services/recommendationCategories.service";
 
 const ModalComponent = ({
   modalText,
@@ -15,6 +21,7 @@ const ModalComponent = ({
   cancel,
   confirm,
   action,
+  recommendationCategoryId,
   recommendationId,
   commentId,
 }: {
@@ -23,6 +30,7 @@ const ModalComponent = ({
   cancel: any;
   confirm?: any;
   action?: string;
+  recommendationCategoryId?: string;
   recommendationId?: string;
   commentId?: string;
 }) => {
@@ -32,10 +40,13 @@ const ModalComponent = ({
 
   const handleSubmit = async (event: any) => {
     event.preventDefault();
+    const recommendationCategoryDTO = {
+      name: event.target.title?.value,
+    };
     const recommendationDTO = {
       title: event.target.title?.value,
       content: event.target.content?.value,
-      category: event.target.category?.value,
+      recommendationCategoryId: recommendationCategoryId,
       profileId: profile?.id,
     };
     const commentDTO = {
@@ -43,7 +54,21 @@ const ModalComponent = ({
       content: event.target.content?.value,
     };
 
-    if (action === "addRecommendation") {
+    if (action === "addRecommendationCategory") {
+      await addRecommendationCategory(recommendationCategoryDTO);
+    } else if (action === "addRecommendationSubCategory") {
+      await addRecommendationCategoryChild(
+        recommendationCategoryId!,
+        recommendationCategoryDTO,
+      );
+    } else if (action === "editRecommendationCategory") {
+      await editRecommendationCategory(
+        recommendationCategoryId!,
+        recommendationCategoryDTO,
+      );
+    } else if (action === "deleteRecommendationCategory") {
+      await deleteRecommendationCategory(recommendationCategoryId!);
+    } else if (action === "addRecommendation") {
       await addRecommendation(recommendationDTO);
     } else if (action === "editRecommendation") {
       await editRecommendation(recommendationId!, recommendationDTO);
@@ -66,90 +91,102 @@ const ModalComponent = ({
     cancel();
   };
 
-  const handleRecommendationInputs = () => {
-    if (path.substring(1).includes("vehicles")) {
-      return (
-        <Input name="category" value="VEHICLES" style={{ display: "none" }} />
-      );
-    } else if (path.substring(1).includes("home-appliances")) {
-      return <Input name="category" value="HOME" style={{ display: "none" }} />;
-    } else if (path.substring(1).includes("books")) {
-      return (
-        <Input name="category" value="BOOKS" style={{ display: "none" }} />
-      );
-    } else {
-      return <Input name="category" value="IT" style={{ display: "none" }} />;
-    }
-  };
-
   return (
     <>
-      <div className="fixed top-0 left-0 w-full h-full z-10 bg-silver opacity-70"></div>
-      <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-fit h-fit z-10 rounded-lg bg-gray-dark flex justify-center items-center backdrop-blur">
+      <div className="bg-white fixed inset-0 w-full h-full z-10 bg-black/30 backdrop-blur-sm"></div>
+      <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-fit h-fit bg-dialog text-text-primary rounded-lg flex justify-center items-center shadow-2xl border border-border">
         <div className="bg-transparent px-10 py-5 rounded-lg w-fit">
-          <div className="modal-content text-center text-white">
+          <div className="modal-content text-center text-text-primary">
             <h1 className="text-xl mb-4">{modalText}</h1>
           </div>
           <div>
             {modalInputs ? (
               <form onSubmit={handleSubmit}>
-                {(action === "addRecommendation" ||
+                {(action === "addRecommendationCategory" ||
+                  action === "addRecommendationSubCategory" ||
+                  action === "addRecommendation" ||
                   action === "editRecommendation") && (
                   <>
-                    {handleRecommendationInputs()}
                     <Input
                       name="title"
                       placeholder="Име"
                       defaultValue={modalInputs[0]}
                       autoFocus
                       required
+                      disableUnderline
                       fullWidth
                       color="secondary"
-                      style={{ color: "white" }}
                       sx={{
-                        "&:before": { borderBottom: "1px solid #fff" },
-                        "&:hover:not(.Mui-disabled):before": {
-                          borderBottom: "1px solid #fff",
+                        padding: "5px",
+                        border: "1px solid #E5DFEB",
+                        borderRadius: "8px",
+                        "&:hover:not(.Mui-disabled)": {
+                          border: "1px solid #6D3BA5",
                         },
                       }}
                     />
                   </>
                 )}
-                <Input
-                  name="content"
-                  placeholder="Содржина"
-                  defaultValue={modalInputs[1]}
-                  autoFocus={
-                    action !== "addRecommendation" &&
-                    action !== "editRecommendation"
-                  }
-                  required
-                  fullWidth
-                  color="secondary"
-                  multiline
-                  style={{ color: "white" }}
-                  sx={{
-                    "&:before": { borderBottom: "1px solid #fff" },
-                    "&:hover:not(.Mui-disabled):before": {
-                      borderBottom: "1px solid #fff",
-                    },
-                  }}
-                />
+                {action !== "addRecommendationCategory" &&
+                  action !== "addRecommendationSubCategory" && (
+                    <Input
+                      name="content"
+                      placeholder="Содржина"
+                      defaultValue={modalInputs[1]}
+                      autoFocus={
+                        action !== "addRecommendation" &&
+                        action !== "editRecommendation"
+                      }
+                      required
+                      disableUnderline
+                      fullWidth
+                      color="secondary"
+                      multiline
+                      rows={3}
+                      sx={{
+                        padding: "5px",
+                        "margin-top": "20px",
+                        border: "1px solid #E5DFEB",
+                        "&:hover:not(.Mui-disabled)": {
+                          border: "1px solid #6D3BA5",
+                        },
+                        borderRadius: "8px",
+                        cursor: "pointer",
+                      }}
+                    />
+                  )}
                 <div className="mt-5 justify-center flex flex-row-reverse gap-4">
-                  {action === "editRecommendation" ||
+                  {action === "editRecommendationCategory" ||
+                  action === "editRecommendation" ||
                   action === "editComment" ? (
                     <>
-                      <button type="submit" className="bg-white">
+                      <button
+                        type="submit"
+                        className="bg-button-primary hover:bg-button-primary-hover text-button-primary-text"
+                      >
                         Потврди
                       </button>
-                      <button onClick={cancel}>Откажи</button>
+                      <button
+                        className="bg-button-cancel hover:bg-button-cancel-hover text-button-cancel-text"
+                        onClick={cancel}
+                      >
+                        Откажи
+                      </button>
                     </>
                   ) : (
                     <>
-                      <button type="submit" className="bg-white">
+                      <button
+                        type="submit"
+                        className="bg-button-primary hover:bg-button-primary-hover text-button-primary-text"
+                      >
                         Додади
                       </button>
-                      <button onClick={cancel}>Откажи</button>
+                      <button
+                        className="bg-button-cancel hover:bg-button-cancel-hover text-button-cancel-text"
+                        onClick={cancel}
+                      >
+                        Откажи
+                      </button>
                     </>
                   )}
                 </div>
@@ -157,11 +194,16 @@ const ModalComponent = ({
             ) : (
               <form onSubmit={handleSubmit}>
                 <div className="mt-5 justify-center flex gap-4">
-                  <button onClick={cancel}>Откажи</button>
+                  <button
+                    className="bg-button-cancel hover:bg-button-cancel-hover text-button-cancel-text"
+                    onClick={cancel}
+                  >
+                    Откажи
+                  </button>
                   <button
                     onClick={confirm}
                     type="submit"
-                    className="bg-white"
+                    className="bg-button-primary hover:bg-button-primary-hover text-button-primary-text"
                     autoFocus
                   >
                     Потврди
