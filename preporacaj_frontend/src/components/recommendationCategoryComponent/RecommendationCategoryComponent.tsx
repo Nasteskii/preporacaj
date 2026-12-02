@@ -15,15 +15,23 @@ function RecommendationCategoryComponent({
   const [recommendations, setRecommendations] = useState<
     Recommendation[] | null
   >(null);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [totalElements, setTotalElements] = useState(0);
 
-  const fetchData = () => {
+  const fetchData = async () => {
     if (!recommendationCategoryId) return;
 
     setRecommendations([]);
 
-    fetchRecommendationsByCategoryId(recommendationCategoryId)
+    fetchRecommendationsByCategoryId(
+      recommendationCategoryId,
+      page,
+      rowsPerPage,
+    )
       .then((res) => {
-        setRecommendations(res?.data ?? []);
+        setRecommendations(res?.data.content ?? []);
+        setTotalElements(res?.data.totalElements);
       })
       .catch(() => {
         setRecommendations([]);
@@ -39,17 +47,22 @@ function RecommendationCategoryComponent({
 
   useEffect(() => {
     fetchData();
-  }, [recommendationCategoryId, recommendationCategories]);
+  }, [recommendationCategoryId, recommendationCategories, page, rowsPerPage]);
 
   return (
-    <div className="bg-light-purple w-full py-12">
-      <div className="text-center text-3xl mb-12 text-purple">
+    <div className="scrollable-container bg-light-purple w-full pt-8 pb-20 overflow-auto">
+      <div className="text-center text-3xl mb-8 text-purple">
         {selectedRecommendationCategory?.name}
       </div>
       <ListItemComponent
         recommendationCategoryId={recommendationCategoryId}
         recommendations={recommendations}
         fetchData={fetchData}
+        page={page}
+        rowsPerPage={rowsPerPage}
+        totalElements={totalElements}
+        setPage={setPage}
+        setRowsPerPage={setRowsPerPage}
       />
     </div>
   );

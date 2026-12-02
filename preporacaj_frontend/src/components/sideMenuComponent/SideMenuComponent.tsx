@@ -23,7 +23,10 @@ import MyRecommendations from "../../paths/my-recommendations/my-recommendations
 import ModalComponent from "../modalComponent/ModalComponent";
 import AuthService from "../../services/auth.service";
 import { useAuth } from "../../context/AuthContext";
-import { fetchAllRecommendationCategories } from "../../services/recommendationCategories.service";
+import {
+  fetchAllRecommendationCategories,
+  fetchRecommendationCategoriesTree,
+} from "../../services/recommendationCategories.service";
 import { RecommendationCategory } from "../../types/RecommendationCategory";
 import RecommendationCategoryComponent from "../recommendationCategoryComponent/RecommendationCategoryComponent";
 import RecommendationComponent from "../recommendationComponent/RecommendationComponent";
@@ -38,6 +41,8 @@ function SideMenuComponent() {
   const [modalText, setModalText] = useState("Дали сте сигурни?");
   const [modalInputs, setModalInputs] = useState<string[] | null>(null);
   const [formAction, setFormAction] = useState("");
+  const [recommendationCategoriesTree, setRecommendationCategoriesTree] =
+    useState<RecommendationCategory[]>([]);
   const [recommendationCategories, setRecommendationCategories] = useState<
     RecommendationCategory[]
   >([]);
@@ -53,6 +58,10 @@ function SideMenuComponent() {
   };
 
   const fetchData = () => {
+    fetchRecommendationCategoriesTree().then((response) =>
+      setRecommendationCategoriesTree(response?.data ?? []),
+    );
+
     fetchAllRecommendationCategories().then((response) =>
       setRecommendationCategories(response?.data ?? []),
     );
@@ -113,9 +122,9 @@ function SideMenuComponent() {
   };
 
   return (
-    <div className="flex flex-col h-full">
-      <AppBar className="!bg-appbar !text-text-primary !shadow-lg !static h-16">
-        <Toolbar>
+    <div className="flex flex-col h-screen overflow-hidden">
+      <AppBar className="!bg-appbar !text-text-primary !shadow-lg !static shrink-0">
+        <Toolbar className="!min-h-16">
           <IconButton
             size="large"
             edge="start"
@@ -195,12 +204,13 @@ function SideMenuComponent() {
           </div>
         </Toolbar>
       </AppBar>
-      <div className="flex h-full overflow-auto">
-        <div>
+      <div className="flex flex-1 min-h-0 overflow-hidden">
+        <div
+          className={`shrink-0 h-full overflow-hidden transition-all duration-300
+        ${menuCollapse ? "w-0" : "w-[248px]"}`}
+        >
           <Sidebar
-            className={`
-                sidebar h-full !duration-300 !ease-in-out !border-r-0
-                ${menuCollapse ? "!min-w-0 !w-0" : "w-[248px]"}`}
+            className="sidebar h-full !border-r-0 !overflow-y-auto"
             collapsed={menuCollapse}
           >
             <Menu>
@@ -218,8 +228,8 @@ function SideMenuComponent() {
                 </MenuItem>
               )}
               <h3 className="text-lg text-primary px-5">Категории</h3>
-              {recommendationCategories.length > 0 &&
-                recommendationCategories.map(
+              {recommendationCategoriesTree.length > 0 &&
+                recommendationCategoriesTree.map(
                   (recommendationCategory, index) => {
                     const isOpen = openCategoryId === recommendationCategory.id;
                     return (

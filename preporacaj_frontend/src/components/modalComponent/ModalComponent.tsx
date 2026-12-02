@@ -93,7 +93,7 @@ const ModalComponent = ({
 
   return (
     <>
-      <div className="bg-white fixed inset-0 w-full h-full z-10 bg-black/30 backdrop-blur-sm"></div>
+      <div className="fixed inset-0 w-full h-full z-10 bg-black/30 backdrop-blur-sm"></div>
       <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-fit h-fit bg-dialog text-text-primary rounded-lg flex justify-center items-center shadow-2xl border border-border">
         <div className="bg-transparent px-10 py-5 rounded-lg w-fit">
           <div className="modal-content text-center text-text-primary">

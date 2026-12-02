@@ -5,6 +5,7 @@ import com.preporacaj.preporacaj_backend.model.dto.RecommendationDto;
 import com.preporacaj.preporacaj_backend.model.enumeration.Status;
 import com.preporacaj.preporacaj_backend.service.RecommendationService;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -37,16 +38,20 @@ public class RecommendationsController {
     }
 
     @GetMapping("/public/recommendationCategory/{recommendationCategoryId}")
-    public List<Recommendation> getByCategoryOrParentCategoryId(@PathVariable String recommendationCategoryId, Pageable pageable) {
-        return recommendationService.getByCategoryId(recommendationCategoryId, pageable).getContent();
+    public Page<Recommendation> getByCategoryOrParentCategoryId(@PathVariable String recommendationCategoryId, Pageable pageable) {
+        try {
+            return recommendationService.getByCategoryId(recommendationCategoryId, pageable);
+        } catch (NoSuchElementException e) {
+            return Page.empty(pageable);
+        }
     }
 
     @GetMapping("/public/profile/{profileId}")
-    public List<Recommendation> getByProfileId(@PathVariable String profileId, Pageable pageable) {
+    public Page<Recommendation> getByProfileId(@PathVariable String profileId, Pageable pageable) {
         try {
-            return recommendationService.getByProfileId(profileId, pageable).getContent();
+            return recommendationService.getByProfileId(profileId, pageable);
         } catch (NoSuchElementException e) {
-            return new ArrayList<>();
+            return Page.empty(pageable);
         }
     }
 

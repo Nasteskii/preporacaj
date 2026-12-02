@@ -41,6 +41,11 @@
     --color-button-cancel-hover: #E6D8F5;
     --color-button-cancel-text: #542B8C;
 
+    /* Scrollbars */
+    --scrollbar-track: #F1EAF9;
+    --scrollbar-thumb: #C5B3D8;
+    --scrollbar-thumb-hover: #A88CC5;
+
     /* Icons */
     --color-sidebar-icon: #6D3BA5;
 
@@ -79,6 +84,8 @@
     --color-surface: #211D29;
     --color-dialog: #292430;
 
+    --color-backdrop: rgb(21 19 27 / 70%);
+
     /* Tables */
     --color-table: #211D29;
     --color-table-header: #30283A;
@@ -104,6 +111,11 @@
     --color-button-cancel: #39313F;
     --color-button-cancel-hover: #51475C;
     --color-button-cancel-text: #F2EEF6;
+
+    /* Scrollbars */
+    --scrollbar-track: #211D29;
+    --scrollbar-thumb: #51475C;
+    --scrollbar-thumb-hover: #A88CC5;
 
     /* Icons */
     --color-sidebar-icon: #C5A0E8;
@@ -180,4 +192,29 @@ button:focus-visible {
 .jNvkxB {
     overflow: unset !important;
     white-space: unset !important;
+}
+
+.scrollable-container::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.scrollable-container::-webkit-scrollbar-track {
+    background-color: var(--scrollbar-track);
+}
+
+.scrollable-container::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: 4px;
+    border: 2px solid var(--scrollbar-track);
+}
+
+.scrollable-container::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+}
+
+@media screen and (max-width: 480px) {
+    .MuiTablePagination-selectLabel {
+        display: none;
+    }
 }

@@ -10,10 +10,20 @@ export const fetchRecommendationById = async (recommendationId: string) => {
   }
 };
 
-export const fetchRecommendationsByProfileId = async (profileId: string) => {
+export const fetchRecommendationsByProfileId = async (
+  profileId: string,
+  page: number,
+  size: number,
+) => {
   try {
     return await apiRequestService.get(
       `/api/recommendations/public/profile/${profileId}`,
+      {
+        params: {
+          page,
+          size,
+        },
+      },
     );
   } catch (error) {
     console.error("Error fetching data:", error);
@@ -22,10 +32,18 @@ export const fetchRecommendationsByProfileId = async (profileId: string) => {
 
 export const fetchRecommendationsByCategoryId = async (
   recommendationCategoryId: string,
+  page: number,
+  size: number,
 ) => {
   try {
     return await apiRequestService.get(
       `/api/recommendations/public/recommendationCategory/${recommendationCategoryId}`,
+      {
+        params: {
+          page,
+          size,
+        },
+      },
     );
   } catch (error) {
     console.error("Error fetching data:", error);

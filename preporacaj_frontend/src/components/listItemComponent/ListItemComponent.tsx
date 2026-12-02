@@ -24,6 +24,11 @@ function ListItemComponent({
   recommendationCategoryId,
   recommendations,
   fetchData,
+  page,
+  rowsPerPage,
+  totalElements,
+  setPage,
+  setRowsPerPage,
 }: RecommendationsList) {
   const location = useLocation();
   const path = location.pathname;
@@ -40,8 +45,6 @@ function ListItemComponent({
   const [searchText, setSearchText] = useState("");
   const [sortField, setSortField] = useState<string>("overallRating");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
 
   const navigate = useNavigate();
 
@@ -108,10 +111,10 @@ function ListItemComponent({
       const first = a[sortField];
       const second = b[sortField];
 
-      const firstNumber = Number(first);
-      const secondNumber = Number(second);
+      const firstNumber = first === "Нема рејтинг" ? 0 : Number(first);
+      const secondNumber = second === "Нема рејтинг" ? 0 : Number(second);
 
-      if (!isNaN(firstNumber) && !isNaN(secondNumber)) {
+      if (Number.isFinite(firstNumber) && Number.isFinite(secondNumber)) {
         return sortDirection === "asc"
           ? firstNumber - secondNumber
           : secondNumber - firstNumber;
@@ -190,6 +193,7 @@ function ListItemComponent({
           size="small"
           value={searchText}
           onChange={handleSearch}
+          className="bg-surface"
           sx={{
             width: 384,
             marginLeft: "auto",
@@ -202,11 +206,29 @@ function ListItemComponent({
           <TableContainer
             component={Paper}
             sx={{
-              maxHeight: "calc(100vh - 220px)",
-              overflow: "auto",
+              height: "100%",
+              overflowX: "visible",
+              overflowY: "auto",
+
+              scrollbarWidth: "thin",
+              scrollbarColor: "var(--scrollbar-thumb) var(--scrollbar-track)",
+
+              "&::-webkit-scrollbar": {
+                height: "8px",
+              },
+              "&::-webkit-scrollbar-track": {
+                backgroundColor: "var(--scrollbar-track)",
+              },
+              "&::-webkit-scrollbar-thumb": {
+                backgroundColor: "var(--scrollbar-thumb)",
+                borderRadius: "8px",
+              },
+              "&::-webkit-scrollbar-thumb:hover": {
+                backgroundColor: "var(--scrollbar-thumb-hover)",
+              },
             }}
           >
-            <Table stickyHeader>
+            <Table>
               <TableHead>
                 <TableRow>
                   <TableCell
@@ -316,62 +338,59 @@ function ListItemComponent({
               </TableHead>
 
               <TableBody>
-                {sortedData
-                  .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                  .map((row: any) => (
-                    <TableRow
-                      key={row.id}
-                      hover
+                {sortedData.map((row: any) => (
+                  <TableRow
+                    key={row.id}
+                    hover
+                    sx={{
+                      cursor: "pointer",
+                      "&:hover td": {
+                        color: "primary.main",
+                      },
+                    }}
+                    onClick={() => navigate(row.id)}
+                  >
+                    <TableCell>{row.title}</TableCell>
+                    <TableCell>{row.availabilityRating}</TableCell>
+                    <TableCell>{row.reliabilityRating}</TableCell>
+                    <TableCell>{row.priceRating}</TableCell>
+                    <TableCell>{row.overallRating}</TableCell>
+                    <TableCell>{row.fullName}</TableCell>
+
+                    {profile?.role === "ROLE_SUPERUSER" && (
+                      <TableCell>{row.status}</TableCell>
+                    )}
+
+                    <TableCell
+                      align="right"
                       sx={{
-                        cursor: "pointer",
-                        "&:hover td": {
-                          color: "primary.main",
-                        },
+                        right: 0,
                       }}
-                      onClick={() => navigate(row.id)}
                     >
-                      <TableCell>{row.title}</TableCell>
-                      <TableCell>{row.availabilityRating}</TableCell>
-                      <TableCell>{row.reliabilityRating}</TableCell>
-                      <TableCell>{row.priceRating}</TableCell>
-                      <TableCell>{row.overallRating}</TableCell>
-                      <TableCell>{row.fullName}</TableCell>
-
-                      {profile?.role === "ROLE_SUPERUSER" && (
-                        <TableCell>{row.status}</TableCell>
+                      {(profile?.email === row.email ||
+                        profile?.role === "ROLE_SUPERUSER") && (
+                        <IconButton
+                          aria-label="delete"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            openDeleteModal(row.id);
+                          }}
+                          size="small"
+                          color="error"
+                        >
+                          <FiTrash2 />
+                        </IconButton>
                       )}
-
-                      <TableCell
-                        align="right"
-                        sx={{
-                          position: "sticky",
-                          right: 0,
-                        }}
-                      >
-                        {(profile?.email === row.email ||
-                          profile?.role === "ROLE_SUPERUSER") && (
-                          <IconButton
-                            aria-label="delete"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              openDeleteModal(row.id);
-                            }}
-                            size="small"
-                            color="error"
-                          >
-                            <FiTrash2 />
-                          </IconButton>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                    </TableCell>
+                  </TableRow>
+                ))}
               </TableBody>
             </Table>
           </TableContainer>
 
           <TablePagination
             component="div"
-            count={sortedData.length}
+            count={totalElements}
             page={page}
             onPageChange={(_, newPage) => setPage(newPage)}
             rowsPerPage={rowsPerPage}
@@ -380,6 +399,7 @@ function ListItemComponent({
               setPage(0);
             }}
             rowsPerPageOptions={[5, 10, 25, 50]}
+            className="scrollable-container"
           />
         </div>
       )}

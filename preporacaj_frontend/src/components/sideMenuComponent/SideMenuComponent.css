@@ -11,10 +11,6 @@
     @apply bg-sidebar
 }
 
-.sidebar .ps-sidebar-container .ps-menu-root {
-    height: 100%;
-}
-
 .sidebar .ps-sidebar-container .css-ewdv3l {
     display: flex;
     flex-direction: column;
@@ -35,4 +31,22 @@
     color: #800080;
     width: 40px;
     height: 40px;
+}
+
+.ps-sidebar-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.ps-sidebar-container::-webkit-scrollbar-track {
+    background-color: var(--scrollbar-track);
+}
+
+.ps-sidebar-container::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: 4px;
+    border: 2px solid var(--scrollbar-track);
+}
+
+.ps-sidebar-container::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
 }

@@ -1,10 +1,18 @@
 import apiRequestService from "./apiRequest.service";
 
-export const fetchAllRecommendationCategories = async () => {
+export const fetchRecommendationCategoriesTree = async () => {
   try {
     return await apiRequestService.get(
       "/api/recommendationCategories/public/tree",
     );
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  }
+};
+
+export const fetchAllRecommendationCategories = async () => {
+  try {
+    return await apiRequestService.get("/api/recommendationCategories/public");
   } catch (error) {
     console.error("Error fetching data:", error);
   }
