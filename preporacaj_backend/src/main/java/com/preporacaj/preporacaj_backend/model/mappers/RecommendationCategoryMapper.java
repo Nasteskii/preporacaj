@@ -14,6 +14,7 @@ public class RecommendationCategoryMapper {
         return new RecommendationCategoryDto(
                 entity.getId(),
                 entity.getName(),
+                entity.getIcon(),
                 entity.getSubCategories()
                         .stream()
                         .map(this::toDto)
@@ -24,6 +25,7 @@ public class RecommendationCategoryMapper {
     public RecommendationCategory fromCreateDto(CreateRecommendationCategoryDto dto) {
         RecommendationCategory category = new RecommendationCategory();
         category.setName(dto.name());
+        category.setIcon(dto.icon());
         return category;
     }
 }

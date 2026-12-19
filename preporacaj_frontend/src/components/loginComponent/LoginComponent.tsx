@@ -10,7 +10,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import authService from "../../services/auth.service";
 import { useAuth } from "../../context/AuthContext";
-import { fetchProfileInfo } from "../../services/profile.service";
+import { fetchCurrentProfile } from "../../services/profile.service";
 
 function LoginComponent() {
   const { setProfile } = useAuth();
@@ -37,7 +37,7 @@ function LoginComponent() {
 
     try {
       await authService.login(loginProfileDTO);
-      const userProfile = await fetchProfileInfo();
+      const userProfile = await fetchCurrentProfile();
       setProfile(userProfile);
       setError("");
       setSuccess("Успешно се најавивте!");

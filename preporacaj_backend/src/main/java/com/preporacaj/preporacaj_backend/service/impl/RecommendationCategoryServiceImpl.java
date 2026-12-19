@@ -22,8 +22,8 @@ public class RecommendationCategoryServiceImpl implements RecommendationCategory
     private final RecommendationCategoryMapper recommendationCategoryMapper;
 
     @Override
-    public Page<RecommendationCategory> getAll(Pageable pageable) {
-        return recommendationCategoryRepository.findAll(pageable);
+    public List<RecommendationCategory> getAll() {
+        return recommendationCategoryRepository.findAll();
     }
 
     public List<RecommendationCategoryDto> getCategoryTree() {
@@ -49,8 +49,8 @@ public class RecommendationCategoryServiceImpl implements RecommendationCategory
             CreateRecommendationCategoryDto recommendationCategoryDto) {
 
         RecommendationCategory newRecommendationCategory = new RecommendationCategory();
-
         newRecommendationCategory.setName(recommendationCategoryDto.name());
+        newRecommendationCategory.setIcon(recommendationCategoryDto.icon());
 
         return recommendationCategoryRepository.save(newRecommendationCategory);
     }
@@ -65,6 +65,7 @@ public class RecommendationCategoryServiceImpl implements RecommendationCategory
                 .orElseThrow(NoSuchElementException::new);
 
         oldRecommendationCategory.setName(recommendationCategoryDto.name());
+        oldRecommendationCategory.setIcon(recommendationCategoryDto.icon());
 
         return recommendationCategoryRepository.save(oldRecommendationCategory);
     }

@@ -1,5 +1,5 @@
 import { Input } from "@mui/material";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   addRecommendation,
   changeStatus,
@@ -13,42 +13,59 @@ import {
   addRecommendationCategoryChild,
   deleteRecommendationCategory,
   editRecommendationCategory,
+  fetchRecommendationCategoryById,
 } from "../../services/recommendationCategories.service";
+import RecommendationCategoryIconPicker from "../recommendationCategoryIconPickerComponent/RecommendationCategoryIconPicker";
+import { defaultCategoryIcon } from "../../types/categoryIcons";
+import { useEffect, useState } from "react";
+import { deleteProfile } from "../../services/profile.service";
 
 const ModalComponent = ({
   modalText,
   modalInputs,
   cancel,
   confirm,
+  fetchSideMenuData,
   action,
   recommendationCategoryId,
   recommendationId,
   commentId,
+  profileId,
 }: {
   modalText: string;
   modalInputs?: string[] | null;
   cancel: any;
   confirm?: any;
   action?: string;
+  fetchSideMenuData?: () => Promise<void>;
   recommendationCategoryId?: string;
   recommendationId?: string;
   commentId?: string;
+  profileId?: string;
 }) => {
+  const [selectedIcon, setSelectedIcon] = useState(defaultCategoryIcon);
+
   const location = useLocation();
   const path = location.pathname;
   const { profile } = useAuth();
 
+  const navigate = useNavigate();
+
   const handleSubmit = async (event: any) => {
     event.preventDefault();
+
     const recommendationCategoryDTO = {
       name: event.target.title?.value,
+      icon: selectedIcon,
     };
+
     const recommendationDTO = {
       title: event.target.title?.value,
       content: event.target.content?.value,
       recommendationCategoryId: recommendationCategoryId,
       profileId: profile?.id,
     };
+
     const commentDTO = {
       profileId: profile?.id,
       content: event.target.content?.value,
@@ -66,8 +83,12 @@ const ModalComponent = ({
         recommendationCategoryId!,
         recommendationCategoryDTO,
       );
+      await fetchSideMenuData?.();
+      cancel();
     } else if (action === "deleteRecommendationCategory") {
       await deleteRecommendationCategory(recommendationCategoryId!);
+      navigate("/my-recommendations");
+      await fetchSideMenuData?.();
     } else if (action === "addRecommendation") {
       await addRecommendation(recommendationDTO);
     } else if (action === "editRecommendation") {
@@ -87,13 +108,30 @@ const ModalComponent = ({
       );
     } else if (action === "deleteComment") {
       await deleteComment(commentId);
+    } else if (action === "deleteUser") {
+      await deleteProfile(profileId);
     }
     cancel();
   };
 
+  useEffect(() => {
+    if (
+      action === "addRecommendationCategory" ||
+      action === "addRecommendationSubCategory"
+    ) {
+      setSelectedIcon(defaultCategoryIcon);
+    } else if (action === "editRecommendationCategory") {
+      if (recommendationCategoryId)
+        fetchRecommendationCategoryById(recommendationCategoryId).then(
+          (response) =>
+            setSelectedIcon(response?.data?.icon ?? defaultCategoryIcon),
+        );
+    }
+  }, [action]);
+
   return (
     <>
-      <div className="bg-white fixed inset-0 w-full h-full z-10 bg-black/30 backdrop-blur-sm"></div>
+      <div className="fixed inset-0 w-full h-full z-10 bg-black/30 backdrop-blur-sm"></div>
       <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-fit h-fit bg-dialog text-text-primary rounded-lg flex justify-center items-center shadow-2xl border border-border">
         <div className="bg-transparent px-10 py-5 rounded-lg w-fit">
           <div className="modal-content text-center text-text-primary">
@@ -104,6 +142,7 @@ const ModalComponent = ({
               <form onSubmit={handleSubmit}>
                 {(action === "addRecommendationCategory" ||
                   action === "addRecommendationSubCategory" ||
+                  action === "editRecommendationCategory" ||
                   action === "addRecommendation" ||
                   action === "editRecommendation") && (
                   <>
@@ -127,8 +166,17 @@ const ModalComponent = ({
                     />
                   </>
                 )}
+                {(action === "addRecommendationCategory" ||
+                  action === "addRecommendationSubCategory" ||
+                  action === "editRecommendationCategory") && (
+                  <RecommendationCategoryIconPicker
+                    value={selectedIcon}
+                    onChange={setSelectedIcon}
+                  />
+                )}
                 {action !== "addRecommendationCategory" &&
-                  action !== "addRecommendationSubCategory" && (
+                  action !== "addRecommendationSubCategory" &&
+                  action !== "editRecommendationCategory" && (
                     <Input
                       name="content"
                       placeholder="Содржина"

@@ -17,6 +17,8 @@ public class RecommendationCategory {
 
     private String name;
 
+    private String icon;
+
     @ManyToOne
     @JoinColumn(name = "parent_id")
     @JsonBackReference

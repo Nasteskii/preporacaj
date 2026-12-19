@@ -135,9 +135,71 @@ function RecommendationComponent() {
   };
 
   return (
-    <div className="bg-light-purple w-full py-12 overflow-auto">
-      <div className="text-center text-3xl mb-12 text-purple">
-        {recommendationCategory?.name}
+    <div className="scrollable-container bg-light-purple w-full pt-8 pb-20 overflow-auto">
+      <div className="mb-8">
+        <h2 className="text-center text-3xl">{recommendationCategory?.name}</h2>
+        <div className="flex justify-self-end items-center h-8 w-fit mr-10">
+          {profile &&
+            profile.role === "ROLE_SUPERUSER" &&
+            (recommendation?.status === "INACTIVE" ? (
+              <Button
+                variant="text"
+                color="success"
+                className="!mr-4"
+                onClick={() =>
+                  openActivationModal(
+                    "Активирај препорака?",
+                    "activateRecommendation",
+                  )
+                }
+              >
+                Активирај
+              </Button>
+            ) : (
+              <Button
+                variant="text"
+                color="warning"
+                className="!mr-4"
+                onClick={() =>
+                  openActivationModal(
+                    "Деактивирај препорака?",
+                    "deactivateRecommendation",
+                  )
+                }
+              >
+                Деактивирај
+              </Button>
+            ))}
+          {profile &&
+            (profile.email === recommendation?.profile.email ||
+              profile.role === "ROLE_SUPERUSER") && (
+              <div>
+                <IconButton
+                  aria-label="edit"
+                  onClick={() =>
+                    openEditModal("Промени препорака", "editRecommendation")
+                  }
+                  size="medium"
+                  color="secondary"
+                >
+                  <FiEdit />
+                </IconButton>
+                <IconButton
+                  aria-label="delete"
+                  onClick={() =>
+                    openDeleteModal(
+                      "Избриши препорака?",
+                      "deleteRecommendation",
+                    )
+                  }
+                  size="medium"
+                  color="error"
+                >
+                  <FiTrash2 />
+                </IconButton>
+              </div>
+            )}
+        </div>
       </div>
       <div className="m-auto w-3/4">
         {showModal && (
@@ -151,76 +213,20 @@ function RecommendationComponent() {
           />
         )}
         <div className="mb-10">
-          <div className="flex justify-end items-center h-8">
-            {profile &&
-              profile.role === "ROLE_SUPERUSER" &&
-              (recommendation?.status === "INACTIVE" ? (
-                <Button
-                  variant="text"
-                  color="success"
-                  className="!mr-4"
-                  onClick={() =>
-                    openActivationModal(
-                      "Активирај препорака?",
-                      "activateRecommendation",
-                    )
-                  }
-                >
-                  Активирај
-                </Button>
-              ) : (
-                <Button
-                  variant="text"
-                  color="warning"
-                  className="!mr-4"
-                  onClick={() =>
-                    openActivationModal(
-                      "Деактивирај препорака?",
-                      "deactivateRecommendation",
-                    )
-                  }
-                >
-                  Деактивирај
-                </Button>
-              ))}
-            {profile &&
-              (profile.email === recommendation?.profile.email ||
-                profile.role === "ROLE_SUPERUSER") && (
-                <div>
-                  <IconButton
-                    aria-label="edit"
-                    onClick={() =>
-                      openEditModal("Промени препорака", "editRecommendation")
-                    }
-                    size="medium"
-                    color="secondary"
-                  >
-                    <FiEdit />
-                  </IconButton>
-                  <IconButton
-                    aria-label="delete"
-                    onClick={() =>
-                      openDeleteModal(
-                        "Избриши препорака?",
-                        "deleteRecommendation",
-                      )
-                    }
-                    size="medium"
-                    color="error"
-                  >
-                    <FiTrash2 />
-                  </IconButton>
-                </div>
-              )}
+          <div className="flex flex-col items-center mb-8">
+            <h1 className="text-primary text-center whitespace-nowrap text-3xl">
+              {recommendation?.title}
+            </h1>
           </div>
-          <h1 className="text-center text-3xl mb-8">{recommendation?.title}</h1>
           <p className="bg-surface p-4 rounded-xl mb-4">
             {recommendation?.recommendationContent}
           </p>
           <div className="flex flex-col gap-2">
             <div>
               <p className="text-purple text-md">
-                Остави рејтинг за достапност на производот
+                {profile && profile.id !== recommendation?.profile.id
+                  ? "Остави рејтинг за достапност на производот"
+                  : "Рејтинг за достапност на производот"}
               </p>
               {recommendation && (
                 <ReactStars
@@ -312,8 +318,8 @@ function RecommendationComponent() {
                     key={index}
                     className="flex justify-between items-center mb-3"
                   >
-                    <div>
-                      <h2 className="text-purple">
+                    <div className="bg-backdrop rounded-lg w-full p-2">
+                      <h2 className="text-primary">
                         {comment?.profile?.name} {comment?.profile?.surname}
                       </h2>
                       <p>{comment.commentContent}</p>
