@@ -136,8 +136,70 @@ function RecommendationComponent() {
 
   return (
     <div className="scrollable-container bg-light-purple w-full pt-8 pb-20 overflow-auto">
-      <div className="text-center text-3xl mb-8">
-        {recommendationCategory?.name}
+      <div className="mb-8">
+        <h2 className="text-center text-3xl">{recommendationCategory?.name}</h2>
+        <div className="flex justify-self-end items-center h-8 w-fit mr-10">
+          {profile &&
+            profile.role === "ROLE_SUPERUSER" &&
+            (recommendation?.status === "INACTIVE" ? (
+              <Button
+                variant="text"
+                color="success"
+                className="!mr-4"
+                onClick={() =>
+                  openActivationModal(
+                    "Активирај препорака?",
+                    "activateRecommendation",
+                  )
+                }
+              >
+                Активирај
+              </Button>
+            ) : (
+              <Button
+                variant="text"
+                color="warning"
+                className="!mr-4"
+                onClick={() =>
+                  openActivationModal(
+                    "Деактивирај препорака?",
+                    "deactivateRecommendation",
+                  )
+                }
+              >
+                Деактивирај
+              </Button>
+            ))}
+          {profile &&
+            (profile.email === recommendation?.profile.email ||
+              profile.role === "ROLE_SUPERUSER") && (
+              <div>
+                <IconButton
+                  aria-label="edit"
+                  onClick={() =>
+                    openEditModal("Промени препорака", "editRecommendation")
+                  }
+                  size="medium"
+                  color="secondary"
+                >
+                  <FiEdit />
+                </IconButton>
+                <IconButton
+                  aria-label="delete"
+                  onClick={() =>
+                    openDeleteModal(
+                      "Избриши препорака?",
+                      "deleteRecommendation",
+                    )
+                  }
+                  size="medium"
+                  color="error"
+                >
+                  <FiTrash2 />
+                </IconButton>
+              </div>
+            )}
+        </div>
       </div>
       <div className="m-auto w-3/4">
         {showModal && (
@@ -151,73 +213,10 @@ function RecommendationComponent() {
           />
         )}
         <div className="mb-10">
-          <div className="grid grid-cols-3 items-center mb-8">
-            <div></div>
+          <div className="flex flex-col items-center mb-8">
             <h1 className="text-primary text-center whitespace-nowrap text-3xl">
               {recommendation?.title}
             </h1>
-            <div className="flex justify-self-end items-center h-8 w-fit">
-              {profile &&
-                profile.role === "ROLE_SUPERUSER" &&
-                (recommendation?.status === "INACTIVE" ? (
-                  <Button
-                    variant="text"
-                    color="success"
-                    className="!mr-4"
-                    onClick={() =>
-                      openActivationModal(
-                        "Активирај препорака?",
-                        "activateRecommendation",
-                      )
-                    }
-                  >
-                    Активирај
-                  </Button>
-                ) : (
-                  <Button
-                    variant="text"
-                    color="warning"
-                    className="!mr-4"
-                    onClick={() =>
-                      openActivationModal(
-                        "Деактивирај препорака?",
-                        "deactivateRecommendation",
-                      )
-                    }
-                  >
-                    Деактивирај
-                  </Button>
-                ))}
-              {profile &&
-                (profile.email === recommendation?.profile.email ||
-                  profile.role === "ROLE_SUPERUSER") && (
-                  <div>
-                    <IconButton
-                      aria-label="edit"
-                      onClick={() =>
-                        openEditModal("Промени препорака", "editRecommendation")
-                      }
-                      size="medium"
-                      color="secondary"
-                    >
-                      <FiEdit />
-                    </IconButton>
-                    <IconButton
-                      aria-label="delete"
-                      onClick={() =>
-                        openDeleteModal(
-                          "Избриши препорака?",
-                          "deleteRecommendation",
-                        )
-                      }
-                      size="medium"
-                      color="error"
-                    >
-                      <FiTrash2 />
-                    </IconButton>
-                  </div>
-                )}
-            </div>
           </div>
           <p className="bg-surface p-4 rounded-xl mb-4">
             {recommendation?.recommendationContent}

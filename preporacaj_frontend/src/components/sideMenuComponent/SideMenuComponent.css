@@ -20,6 +20,8 @@
 
 .sidebar .ps-sidebar-container a {
     width: 100%;
+    height: fit-content;
+    min-height: 50px;
 }
 
 .sidebar .ps-sidebar-container a:hover {

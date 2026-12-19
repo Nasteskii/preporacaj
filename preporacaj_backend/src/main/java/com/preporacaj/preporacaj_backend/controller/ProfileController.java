@@ -1,6 +1,7 @@
 package com.preporacaj.preporacaj_backend.controller;
 
 import com.preporacaj.preporacaj_backend.model.Profile;
+import com.preporacaj.preporacaj_backend.model.dto.EditProfileDto;
 import com.preporacaj.preporacaj_backend.model.response.ProfileResponse;
 import com.preporacaj.preporacaj_backend.service.ProfileService;
 import lombok.AllArgsConstructor;
@@ -9,9 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -24,9 +23,9 @@ public class ProfileController {
 
     @PreAuthorize("hasRole('SUPERUSER')")
     @GetMapping
-    public ResponseEntity<List<ProfileResponse>> allProfiles() {
+    public ResponseEntity<List<ProfileResponse>> getAllProfiles() {
         try {
-            List<Profile> profiles = profileService.allProfiles();
+            List<Profile> profiles = profileService.getAllProfiles();
             List<ProfileResponse> profileResponses =
                     profiles
                             .stream()
@@ -44,7 +43,7 @@ public class ProfileController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<ProfileResponse> authenticatedProfile() {
+    public ResponseEntity<ProfileResponse> getAuthenticatedProfile() {
         try {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             Profile currentProfile = (Profile) authentication.getPrincipal();
@@ -56,6 +55,56 @@ public class ProfileController {
             );
 
             return new ResponseEntity<>(profileResponse, HttpStatus.OK);
+        } catch (NoSuchElementException e) {
+            return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @PreAuthorize("hasRole('SUPERUSER')")
+    @GetMapping("/id/{profileId}")
+    public ResponseEntity<ProfileResponse> getByProfileId(@PathVariable String profileId) {
+        try {
+            Profile profile = profileService.getProfileById(profileId);
+
+            ProfileResponse profileResponse = new ProfileResponse(
+                    profile.getId(), profile.getEmail(),
+                    profile.getName(), profile.getSurname(),
+                    profile.getRole()
+            );
+
+            return new ResponseEntity<>(profileResponse, HttpStatus.OK);
+        } catch (NoSuchElementException e) {
+            return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @PreAuthorize("hasRole('SUPERUSER') or #profileId == authentication.principal.id")
+    @PostMapping("/edit/{profileId}")
+    public ResponseEntity<ProfileResponse> editProfile(@PathVariable String profileId,
+                                                       @RequestBody EditProfileDto editProfileDto) {
+        try {
+            Profile profile = profileService.editProfile(
+                    profileId,
+                    editProfileDto);
+
+            ProfileResponse profileResponse = new ProfileResponse(
+                    profile.getId(), profile.getEmail(),
+                    profile.getName(), profile.getSurname(),
+                    profile.getRole()
+            );
+
+            return new ResponseEntity<>(profileResponse, HttpStatus.OK);
+        } catch (NoSuchElementException e) {
+            return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @PreAuthorize("hasRole('SUPERUSER')")
+    @DeleteMapping("/delete/{profileId}")
+    public ResponseEntity<Void> deleteProfile(@PathVariable String profileId) {
+        try {
+            profileService.removeProfile(profileId);
+            return new ResponseEntity<>(null, HttpStatus.OK);
         } catch (NoSuchElementException e) {
             return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
         }

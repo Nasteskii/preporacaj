@@ -25,9 +25,9 @@ public class RecommendationCategoryController {
 
     @PreAuthorize("permitAll()")
     @GetMapping("/public")
-    public ResponseEntity<List<RecommendationCategory>> getAll(Pageable pageable) {
+    public ResponseEntity<List<RecommendationCategory>> getAll() {
         try {
-            return new ResponseEntity<>(recommendationCategoryService.getAll(pageable).getContent(),
+            return new ResponseEntity<>(recommendationCategoryService.getAll(),
                     HttpStatus.OK);
         } catch (NoSuchElementException e) {
             return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);

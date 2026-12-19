@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { fetchProfileInfo } from "../services/profile.service";
+import { fetchCurrentProfile } from "../services/profile.service";
 import { Profile } from "../types/Profile";
 
 const AuthContext = createContext<{
@@ -16,7 +16,7 @@ export const AuthProvider = ({ children }: any) => {
   const [profile, setProfile] = useState<Profile | null>(null);
 
   useEffect(() => {
-    fetchProfileInfo().then((profile) => {
+    fetchCurrentProfile().then((profile) => {
       setProfile(profile);
     });
   }, []);

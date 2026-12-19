@@ -1,6 +1,7 @@
 import { useEffect, useState, MouseEvent } from "react";
 import {
   Link,
+  Navigate,
   Route,
   Routes,
   useLocation,
@@ -15,14 +16,13 @@ import {
 } from "@mui/material";
 import { Menu, MenuItem, Sidebar } from "react-pro-sidebar";
 import { RiAccountCircleLine } from "react-icons/ri";
-import { FiHeart, FiMenu, FiPlus } from "react-icons/fi";
-
+import { FiMenu, FiPlus, FiHeart, FiGrid } from "react-icons/fi";
+import { categoryIcons } from "../../types/categoryIcons";
 import "./SideMenuComponent.css";
 import Home from "../../paths/home/home";
 import MyRecommendations from "../../paths/my-recommendations/my-recommendations";
 import ModalComponent from "../modalComponent/ModalComponent";
 import AuthService from "../../services/auth.service";
-import { useAuth } from "../../context/AuthContext";
 import {
   fetchAllRecommendationCategories,
   fetchRecommendationCategoriesTree,
@@ -32,15 +32,22 @@ import RecommendationCategoryComponent from "../recommendationCategoryComponent/
 import RecommendationComponent from "../recommendationComponent/RecommendationComponent";
 import { FcBinoculars } from "react-icons/fc";
 import ThemeToggleSwitch from "../themeToggler/ThemeToggleSwitch";
+import CurrentProfile from "../../paths/profile/currentProfile";
+import AllProfiles from "../../paths/profile/allProfiles";
+import { fetchCurrentProfile } from "../../services/profile.service";
+import { Profile } from "../../types/Profile";
 
 function SideMenuComponent() {
-  const { profile } = useAuth();
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [profileLoading, setProfileLoading] = useState(true);
+
   const [menuCollapse, setMenuCollapse] = useState(false);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [showModal, setShowModal] = useState(false);
   const [modalText, setModalText] = useState("Дали сте сигурни?");
   const [modalInputs, setModalInputs] = useState<string[] | null>(null);
   const [formAction, setFormAction] = useState("");
+
   const [recommendationCategoriesTree, setRecommendationCategoriesTree] =
     useState<RecommendationCategory[]>([]);
   const [recommendationCategories, setRecommendationCategories] = useState<
@@ -57,14 +64,27 @@ function SideMenuComponent() {
     }
   };
 
-  const fetchData = () => {
-    fetchRecommendationCategoriesTree().then((response) =>
-      setRecommendationCategoriesTree(response?.data ?? []),
-    );
+  const fetchData = async () => {
+    try {
+      const response = await fetchCurrentProfile();
+      setProfile(response);
+    } catch (error) {
+      console.error("Error loading profile:", error);
+    } finally {
+      setProfileLoading(false);
+    }
 
-    fetchAllRecommendationCategories().then((response) =>
-      setRecommendationCategories(response?.data ?? []),
-    );
+    try {
+      const [treeResponse, categoriesResponse] = await Promise.all([
+        fetchRecommendationCategoriesTree(),
+        fetchAllRecommendationCategories(),
+      ]);
+
+      setRecommendationCategoriesTree(treeResponse?.data ?? []);
+      setRecommendationCategories(categoriesResponse?.data ?? []);
+    } catch (error) {
+      console.error("Error fetching recommendation categories:", error);
+    }
   };
 
   useEffect(() => {
@@ -109,7 +129,10 @@ function SideMenuComponent() {
     setModalInputs(null);
   };
 
-  const openAddCategoryModal = (modalText: string, formAction: string) => {
+  const openAddRecommendationCategoryModal = (
+    modalText: string,
+    formAction: string,
+  ) => {
     setShowModal(true);
     setModalText(modalText);
     setFormAction(formAction);
@@ -178,9 +201,26 @@ function SideMenuComponent() {
                 open={Boolean(anchorEl)}
                 onClose={closeProfileMenu}
               >
-                <AppBarMenuItem onClick={closeProfileMenu}>
+                <AppBarMenuItem
+                  onClick={() => {
+                    navigate("/profile");
+                    closeProfileMenu();
+                  }}
+                >
                   Профил
                 </AppBarMenuItem>
+
+                {profile?.role === "ROLE_SUPERUSER" && (
+                  <AppBarMenuItem
+                    onClick={() => {
+                      navigate("/profiles");
+                      closeProfileMenu();
+                    }}
+                  >
+                    Корисници
+                  </AppBarMenuItem>
+                )}
+
                 <AppBarMenuItem
                   onClick={() => {
                     openLogoutModal();
@@ -232,9 +272,12 @@ function SideMenuComponent() {
                 recommendationCategoriesTree.map(
                   (recommendationCategory, index) => {
                     const isOpen = openCategoryId === recommendationCategory.id;
+                    let Icon =
+                      categoryIcons[recommendationCategory.icon] || FiGrid;
                     return (
                       <div key={index}>
                         <MenuItem
+                          icon={<Icon />}
                           onClick={() => {
                             navigate(`${recommendationCategory.id}`);
                             toggleCategory(recommendationCategory.id);
@@ -245,12 +288,19 @@ function SideMenuComponent() {
                               : ""
                           }`}
                         >
-                          <span>{recommendationCategory.name}</span>
+                          <span className="whitespace-normal break-words flex-1 min-w-0">
+                            {recommendationCategory.name}
+                          </span>
                           {recommendationCategory.subCategories.length > 0 && (
                             <span
-                              className={`inline-block transition-transform ml-1 ${
-                                isOpen ? "!-rotate-180" : ""
-                              }`}
+                              className="ml-2"
+                              style={{
+                                display: "inline-block",
+                                transform: isOpen
+                                  ? "rotate(180deg)"
+                                  : "rotate(0deg)",
+                                transition: "transform 200ms ease",
+                              }}
                             >
                               ▼
                             </span>
@@ -259,25 +309,29 @@ function SideMenuComponent() {
                         {isOpen && (
                           <div className="ml-4 flex flex-col">
                             {recommendationCategory.subCategories?.map(
-                              (sub, i) => (
-                                <MenuItem
-                                  key={i}
-                                  onClick={() => navigate(`${sub.id}`)}
-                                  className={`flex justify-between items-center text-sm ${
-                                    path.includes(sub.id)
-                                      ? "bg-medium-purple text-purple border-l-4 border-deep-purple"
-                                      : ""
-                                  }`}
-                                >
-                                  {sub.name}
-                                </MenuItem>
-                              ),
+                              (sub, i) => {
+                                Icon = categoryIcons[sub.icon] || FiGrid;
+                                return (
+                                  <MenuItem
+                                    key={i}
+                                    icon={<Icon />}
+                                    onClick={() => navigate(`${sub.id}`)}
+                                    className={`flex justify-between items-center text-sm ${
+                                      path.includes(sub.id)
+                                        ? "bg-medium-purple text-purple border-l-4 border-deep-purple"
+                                        : ""
+                                    }`}
+                                  >
+                                    {sub.name}
+                                  </MenuItem>
+                                );
+                              },
                             )}
 
                             {profile && profile.role === "ROLE_SUPERUSER" && (
                               <div
                                 onClick={() =>
-                                  openAddCategoryModal(
+                                  openAddRecommendationCategoryModal(
                                     "Додади подкатегорија",
                                     "addRecommendationSubCategory",
                                   )
@@ -298,7 +352,7 @@ function SideMenuComponent() {
                 <MenuItem
                   icon={<FiPlus />}
                   onClick={() =>
-                    openAddCategoryModal(
+                    openAddRecommendationCategoryModal(
                       "Додади категорија",
                       "addRecommendationCategory",
                     )
@@ -324,6 +378,19 @@ function SideMenuComponent() {
 
         <Routes>
           <Route index path="/home" element={<Home />} />
+          <Route path="/profile" element={<CurrentProfile />} />
+          <Route
+            path="/profiles"
+            element={
+              profileLoading ? (
+                <div>Се вчитува...</div>
+              ) : profile?.role === "ROLE_SUPERUSER" ? (
+                <AllProfiles />
+              ) : (
+                <Navigate to="/home" replace />
+              )
+            }
+          />
           <Route path="/my-recommendations/*" element={<MyRecommendations />} />
           <Route
             path={`/my-recommendations/:recommendationId`}
@@ -334,6 +401,7 @@ function SideMenuComponent() {
             element={
               <RecommendationCategoryComponent
                 recommendationCategories={recommendationCategories}
+                fetchSideMenuData={fetchData}
               />
             }
           />
